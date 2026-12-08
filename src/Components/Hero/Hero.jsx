@@ -1,5 +1,5 @@
 import React from "react";
-import LedBadges from "../ui/led-badges";
+import LedBadges from "../ui/led-badges.tsx";
 import "./Hero.css";
 
 const Hero = () => {
