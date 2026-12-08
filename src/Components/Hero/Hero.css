@@ -18,11 +18,11 @@
 /* Mobile spacing adjustment only */
 @media (max-width: 768px) {
   .hero {
-    height: 590px;
-    min-height: 590px;
+    height: 510px;
+    min-height: 510px;
   }
 
   .hero-led-badges {
-    transform: translateY(-65px);
+    transform: translateY(-35px);
   }
 }
