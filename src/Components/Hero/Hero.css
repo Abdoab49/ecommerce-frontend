@@ -18,7 +18,7 @@
 @media (max-width: 768px) {
   .hero {
     height: 460px;
-    min-height: 400px;
+    min-height: 360px;
   }
 
   .hero-led-badges {
