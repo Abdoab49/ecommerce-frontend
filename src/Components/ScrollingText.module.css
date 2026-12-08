@@ -8,6 +8,7 @@
   border-bottom: solid 2px black;
   padding: 10px;
   position: relative;
+  background: transparent;
 }
 
 .scrollingText {
@@ -16,6 +17,7 @@
   animation: scroll-left 20s linear infinite;
   font-family: 'Cinzel', serif;
   color: white;
+  background: transparent;
 }
 
 @keyframes scroll-left {
