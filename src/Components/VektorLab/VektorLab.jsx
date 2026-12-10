@@ -329,7 +329,7 @@ export default function VektorLab() {
         <button className="vl-talk" onClick={()=>showToast("HELLO@VEKTOR.LAB")}>LET'S TALK</button>
       </div>
       <div className="vl-footer">
-        <button className="vl-sfx" onClick={()=>{setSfx(v=>!v);play(660);}}>SFX <span>{sfx?"◖))":"◖"}</span></button>
+        <button className="vl-sfx" onClick={()=>setSfx(v=>!v)}>SFX <span>{sfx?"◖))":"◖"}</span></button>
         <span className="vl-hub">EXPERIMENTS HUB</span><span className="vl-footer-brand">VEKTOR</span><span className="vl-copy">©2026</span>
         <div className="vl-palette">{["BLACK","RED","GREEN","YELLOW","BLUE"].map(c=><button key={c} className={palette===c?"active":""} onClick={()=>setPalette(c)}>{palette===c?"▪ ":""}{c}</button>)}</div>
       </div>
