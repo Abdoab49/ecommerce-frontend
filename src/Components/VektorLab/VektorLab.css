@@ -1,20 +1,104 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
-body.vektor-lab-open{overflow:hidden!important}
-.vl-root,.vl-root *{box-sizing:border-box}
-.vl-root{--txt:#e7e4ee;--mute:rgba(231,228,238,.56);--base:#0f0e14;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:var(--base);color:var(--txt);font-family:'JetBrains Mono',monospace;font-weight:400;z-index:2147483000;isolation:isolate}
-.vl-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;z-index:0}.vl-canvas:active{cursor:grabbing}
-.vl-nav button,.vl-footer button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-.vl-nav,.vl-footer{position:fixed;z-index:3;font-size:max(9px,.74vw);letter-spacing:.04em;text-transform:uppercase}
-.vl-nav button,.vl-footer button{position:relative;white-space:nowrap}
-.vl-nav button:after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.16,1,.3,1)}
-.vl-nav button:hover:after,.vl-footer button:hover:after{transform:scaleX(1);transform-origin:left}
-.vl-nav button:nth-child(1){position:fixed;left:31.1%;top:1.7%}.vl-grid-toggle{position:fixed!important;left:37.5%;top:4.5%}.vl-logo{position:fixed;left:50%;top:.6%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px}.vl-logo svg{width:max(20px,2.2vw);height:auto}.vl-logo span{font-size:max(8px,.62vw);letter-spacing:.12em}.vl-about{position:fixed!important;left:61.6%;top:4.5%}.vl-talk{position:fixed!important;left:66.4%;top:1.7%}
-.vl-labels{position:fixed;inset:0;pointer-events:none;z-index:2;font-size:max(8px,.66vw);letter-spacing:.04em}.vl-labels span{position:absolute;top:21%;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--mute)}
-.vl-title-wrap{position:fixed;left:29%;top:85.7%;transform:translateY(-50%);z-index:2;pointer-events:none;transition:opacity .3s}.vl-title-wrap h1{margin:0;font-size:4.5vw;font-weight:400;letter-spacing:.02em;white-space:pre;line-height:1}.vl-title-wrap.is-grid,.vl-rule.is-grid,.vl-cross.is-grid{opacity:0;pointer-events:none}
-.vl-rule{position:fixed;left:57.1%;top:89.7%;width:13.8%;height:1px;background:rgba(231,228,238,.5);z-index:2;transition:opacity .3s}.vl-rule i{position:absolute;top:-3px;width:1px;height:7px;background:var(--txt);transition:left .6s cubic-bezier(.16,1,.3,1)}
-.vl-cross{position:fixed;left:50%;top:76%;transform:translate(-50%,-50%);width:16vw;aspect-ratio:1912/1080;object-fit:contain;mix-blend-mode:screen;z-index:2;cursor:pointer;transition:opacity .3s}
-.vl-footer{left:0;right:0;bottom:2.1%;height:auto}.vl-sfx{position:fixed!important;left:1.1%;bottom:2.1%;display:flex;align-items:center;gap:6px}.vl-sfx svg{width:14px;height:12px;fill:none;stroke:currentColor;stroke-width:1.2}.vl-exp{position:fixed;left:29.1%;bottom:2.1%}.vl-centre{position:fixed;left:50%;bottom:2.1%;transform:translateX(-50%)}.vl-copy{position:fixed;left:68.8%;bottom:2.1%}.vl-palettes{position:fixed;right:1%;bottom:1.7%;display:flex;flex-direction:column;align-items:flex-end;font-size:max(8px,.66vw);line-height:1.18;opacity:.6}.vl-palettes button{display:block;text-align:right}.vl-palettes button:focus,.vl-palettes button:hover{opacity:1}
-.vl-toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;padding:12px 18px;border:1px solid rgba(231,228,238,.25);background:rgba(15,14,20,.88);font-size:max(9px,.74vw);letter-spacing:.04em;white-space:nowrap}
-.vl-detail{position:fixed;inset:0;z-index:10;background:rgba(15,14,20,.92);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5vw;padding:8vh 8vw;clip-path:inset(0);animation:vl-open .7s cubic-bezier(.77,0,.18,1) both}.vl-close{position:absolute;right:2%;top:2%;border:0;background:none;color:var(--txt);font:inherit;font-size:max(9px,.74vw);cursor:pointer}.vl-detail-image{height:70vh;aspect-ratio:.68;max-width:100%;justify-self:center;position:relative;overflow:hidden;border-radius:.6vw}.vl-detail-image img{width:100%;height:100%;object-fit:cover;display:block}.vl-detail-blocks{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(11,10,15,.0) 0 14.28%,rgba(11,10,15,.0) 14.28% 100%),repeating-linear-gradient(90deg,rgba(11,10,15,.0) 0 20%,rgba(11,10,15,.0) 20% 100%);animation:vl-blocks 1s steps(5,end) .3s both}.vl-detail-copy span{font-size:max(9px,.74vw);color:var(--mute);letter-spacing:.04em}.vl-detail-copy h2{font-size:4.5vw;font-weight:400;margin:1.5rem 0}.vl-detail-copy p{max-width:44ch;line-height:1.7;color:var(--mute);font-size:1vw}
-@keyframes vl-open{from{clip-path:inset(50% 0 50% 0)}to{clip-path:inset(0)}}@keyframes vl-blocks{0%{background-color:rgba(10,9,14,1)}100%{background-color:transparent}}
-@media(max-width:759px){.vl-nav button:nth-child(1),.vl-talk,.vl-exp,.vl-copy{display:none}.vl-grid-toggle{left:6%;top:4.5%}.vl-about{left:auto!important;right:6%;top:4.5%}.vl-title-wrap{left:6%;top:82%}.vl-title-wrap h1{font-size:10vw}.vl-rule{left:6%;top:89%;width:50%}.vl-cross{width:46vw;top:70%}.vl-footer{bottom:2.1%}.vl-centre{left:50%}.vl-palettes{right:1%;bottom:1.7%}.vl-detail{grid-template-columns:1fr;gap:3vh;padding:7vh 8vw;overflow:auto}.vl-detail-image{height:45vh;max-height:45vh;border-radius:1vw}.vl-detail-copy{text-align:left}.vl-detail-copy h2{font-size:9vw;margin:1rem 0}.vl-detail-copy p{font-size:3.2vw}}
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+
+.vektor-lab {
+  --vl-bg: #0f0e14;
+  --vl-panel: #17161e;
+  --vl-text: #f0eff4;
+  --vl-muted: #777580;
+  --vl-line: rgba(255,255,255,.16);
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  background: var(--vl-bg);
+  color: var(--vl-text);
+  font-family: "JetBrains Mono", monospace;
+  padding: 0 4.2vw;
+  box-sizing: border-box;
+}
+
+.vektor-lab *,
+.vektor-lab *::before,
+.vektor-lab *::after { box-sizing: border-box; }
+
+.vektor-lab a { color: inherit; text-decoration: none; }
+
+.vl-nav {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--vl-line);
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+
+.vl-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: -.04em; }
+.vl-brand-mark { font-size: 24px; line-height: 1; }
+.vl-brand-light { color: #888691; font-weight: 400; }
+.vl-nav-links { display: flex; align-items: center; gap: 34px; color: #c2c0c9; }
+.vl-nav-links a, .vl-footer a { transition: color .2s ease; }
+.vl-nav-links a:hover, .vl-footer a:hover { color: #fff; }
+.vl-nav-status { color: var(--vl-muted); display: flex; align-items: center; gap: 9px; font-size: 8px; }
+.vl-nav-status span { width: 6px; height: 6px; border-radius: 50%; background: #b9e7a3; }
+
+.vl-intro { padding-top: clamp(62px, 10vh, 118px); }
+.vl-kicker, .vl-intro-bottom, .vl-gallery-heading, .vl-gallery-end, .vl-footer-top, .vl-footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.vl-kicker { color: var(--vl-muted); font-size: 8px; letter-spacing: .12em; }
+.vl-intro h1 { font-size: clamp(64px, 13.2vw, 190px); line-height: .86; letter-spacing: -.105em; margin: 30px 0 34px - .08em; font-weight: 500; }
+.vl-intro h1 span { color: #777580; }
+.vl-intro-bottom { align-items: flex-end; }
+.vl-intro-bottom p { color: #aaa8b2; font-size: 10px; line-height: 1.9; margin: 0; }
+.vl-index { color: var(--vl-muted); font-size: 8px; letter-spacing: .1em; }
+.vl-index span { color: #e8e7ec; }
+.vl-rule { height: 1px; background: var(--vl-line); margin-top: 26px; }
+
+.vl-gallery { padding-top: 30px; }
+.vl-gallery-heading { color: var(--vl-muted); font-size: 8px; letter-spacing: .1em; margin-bottom: 22px; }
+.vl-view-label { display: flex; gap: 18px; }
+.vl-view-label .is-active { color: var(--vl-text); }
+.vl-project-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 34px 14px; }
+.vl-project-card { min-width: 0; }
+.vl-project-image { position: relative; width: 100%; aspect-ratio: .78; overflow: hidden; background: var(--vl-panel); }
+.vl-project-image img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.vl-project-number { position: absolute; left: 10px; top: 10px; color: #fff; font-size: 8px; text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+.vl-project-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 11px; }
+.vl-project-meta h2 { margin: 0; font-size: 10px; font-weight: 500; letter-spacing: .04em; }
+.vl-project-meta span { color: var(--vl-muted); font-size: 13px; }
+.vl-project-card p { color: var(--vl-muted); font-size: 8px; line-height: 1.7; margin: 7px 0 0; max-width: 95%; }
+.vl-gallery-end { border-top: 1px solid var(--vl-line); margin-top: 42px; padding: 14px 0; color: var(--vl-muted); font-size: 8px; letter-spacing: .08em; }
+
+.vl-footer { border-top: 1px solid var(--vl-line); margin-top: 30px; padding: 24px 0 18px; }
+.vl-footer-top { font-size: 9px; letter-spacing: .08em; }
+.vl-footer-top a { color: #fff; }
+.vl-footer-bottom { margin-top: 52px; color: var(--vl-muted); font-size: 8px; letter-spacing: .08em; }
+
+@media (max-width: 900px) {
+  .vl-project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vl-nav-status { display: none; }
+}
+
+@media (max-width: 760px) {
+  .vektor-lab { padding: 0 5vw; }
+  .vl-nav { height: 62px; }
+  .vl-nav-links { gap: 15px; font-size: 8px; }
+  .vl-brand { font-size: 11px; gap: 7px; }
+  .vl-brand-mark { font-size: 20px; }
+  .vl-intro { padding-top: 76px; }
+  .vl-intro h1 { font-size: clamp(58px, 17vw, 112px); margin: 27px 0 26px; }
+  .vl-intro-bottom p { font-size: 9px; }
+  .vl-index { font-size: 7px; }
+  .vl-project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
+  .vl-project-card p { font-size: 7px; }
+  .vl-footer-bottom { gap: 12px; flex-wrap: wrap; font-size: 7px; }
+}
+
+@media (max-width: 420px) {
+  .vl-nav-links { gap: 9px; font-size: 7px; }
+  .vl-kicker { font-size: 7px; }
+  .vl-intro-bottom { align-items: flex-start; gap: 16px; }
+  .vl-index { text-align: right; }
+}
