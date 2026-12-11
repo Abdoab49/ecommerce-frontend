@@ -55,7 +55,7 @@ import TryTheLook from './pages/TryTheLook';
    PRODUCT RAIL GALLERY
 ========================================= */
 
-import ClothingRailHeroDemo from './Components/ui/demo';
+import ClothingRailHeroDemo from './Components/ui/demo.tsx';
 
 /* =========================================
    LEGAL & INFORMATION PAGES
