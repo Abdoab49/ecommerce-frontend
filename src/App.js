@@ -52,6 +52,12 @@ import HealthCheck from './pages/HealthCheck';
 import TryTheLook from './pages/TryTheLook';
 
 /* =========================================
+   PRODUCT RAIL GALLERY
+========================================= */
+
+import ClothingRailHeroDemo from './components/ui/demo.txt';
+
+/* =========================================
    LEGAL & INFORMATION PAGES
 ========================================= */
 
@@ -150,6 +156,13 @@ function App() {
                                     <Route
                                         path="/try-the-look"
                                         element={<TryTheLook />}
+                                    />
+
+                                    {/* PRODUCT RAIL GALLERY */}
+
+                                    <Route
+                                        path="/product-rail-gallery"
+                                        element={<ClothingRailHeroDemo />}
                                     />
 
                                     {/* SHOP CATEGORIES */}
