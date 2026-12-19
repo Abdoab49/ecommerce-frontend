@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ff4a08" />
+  <title>Interactive Jacket Hero</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <nav id="menu" aria-label="Main navigation">
+    <div class="group"><a href="#projects" data-scroll="projects">Projects</a><a class="hide-mobile" href="#about" data-scroll="about">About</a></div>
+    <img id="brand" src="../logo512.png" alt="LANADA logo" />
+    <div class="group"><a href="#contact" data-scroll="contact">Let's talk</a></div>
+  </nav>
+  <section id="jacket-scroll" aria-label="Open the jacket to explore">
+    <div id="stage">
+      <div id="inside">
+        <h1>I make user-centred<br>websites and apps<br>that convert.</h1>
+        <p>Hi, I'm Debbie, a vibe coder with a curious mind. So far I've built 50 apps, and 30 brands have trusted me with their ideas.</p>
+        <div class="actions"><a class="pill" href="#projects">See my projects</a><a class="pill light" href="#contact">Let's talk</a></div>
+      </div>
+      <div id="fallback-shell"></div>
+      <canvas id="fabric" aria-hidden="true"></canvas>
+      <div id="zip-metal"></div><div id="puller" role="slider" aria-label="Pull to open jacket" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">PULL ME</div>
+    </div>
+  </section>
+  <main id="content">
+    <section id="projects">
+      <h2>My projects</h2>
+      <p>Each one is a portfolio I built as a different object. Pick a tag and try it on.</p>
+      <div class="tags" id="project-tags"></div>
+    </section>
+    <section id="about">
+      <div class="care">
+        <h2>100% curious mind</h2>
+        <div class="care-row"><b>Made by</b>Debbie, a vibe coder who turns bold ideas into things you can touch, click and play with.</div>
+        <div class="care-row"><b>Made with</b>Figma, Framer, Claude, React and 3D.</div>
+        <div class="care-row"><b>Good for</b>UI/UX, interaction design, motion and prototyping.</div>
+        <div class="care-row"><b>Care</b>Talk first, then sketch, build and launch. Polish until it feels good.</div>
+        <div class="care-row"><b>Worn by</b>30 brands so far, across 50 apps.</div>
+      </div>
+    </section>
+  </main>
+  <section id="contact">
+    <button id="stud" type="button">Let's talk</button>
+    <footer><a id="email-link" href="#">hello@debbie.example</a><span>© 2026 Debbie. Curated by ui.debbie</span></footer>
+  </section>
+  <noscript><div id="noscript">Please enable JavaScript to explore this interactive jacket.</div></noscript>
+  <script src="./three.min.js"></script>
+  <script src="./shader.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>
