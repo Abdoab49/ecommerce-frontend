@@ -213,13 +213,14 @@
   .ln-right h2{font-size:34px}
 }
 
-/* Mobile polish: centered reward button + readable typography */
+/* Mobile: button f jenb limen ta7t chwiya mn lwast */
 @media (max-width: 640px) {
   .ln-trigger {
-    left: 50%;
-    right: auto;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    transform: translateX(-50%);
+    left: auto !important;
+    right: 12px !important;
+    bottom: auto !important;
+    top: 58% !important;
+    transform: translateY(-50%) !important;
     animation: none;
 
     min-height: 58px;
@@ -227,10 +228,11 @@
     padding: 8px 14px 8px 8px;
     gap: 10px;
     white-space: nowrap;
+    border-radius: 999px;
   }
 
   .ln-trigger:hover {
-    transform: translateX(-50%);
+    transform: translateY(-50%) !important;
   }
 
   .ln-trg-icon {
@@ -246,7 +248,6 @@
   .ln-trg-txt strong {
     font-size: clamp(12px, 3.3vw, 14px);
     line-height: 1.3;
-    letter-spacing: 0.04em;
   }
 
   .ln-trg-txt small {
@@ -259,139 +260,5 @@
     flex: 0 0 auto;
     padding: 7px 10px;
     font-size: 12px;
-  }
-
-  /* Texts on the black panel */
-  .ln-left-head {
-    font-size: 10px;
-    letter-spacing: 0.13em;
-  }
-
-  .ln-head-pill {
-    font-size: 9px;
-    letter-spacing: 0.1em;
-  }
-
-  .ln-left-tag {
-    font-size: 9px;
-    line-height: 1.4;
-    letter-spacing: 0.12em;
-  }
-
-  .ln-slogan {
-    font-size: clamp(19px, 5vw, 22px);
-    line-height: 1.12;
-  }
-
-  .ln-perks span {
-    font-size: 10px;
-    line-height: 1.45;
-  }
-
-  .ln-left-foot {
-    font-size: 9px;
-    letter-spacing: 0.13em;
-  }
-
-  .ln-ticker-track {
-    font-size: 9px;
-    letter-spacing: 0.13em;
-  }
-
-  /* Texts on the white panel */
-  .ln-status b {
-    font-size: 10px;
-    letter-spacing: 0.13em;
-  }
-
-  .ln-right h2 {
-    font-size: clamp(29px, 8vw, 36px);
-    line-height: 1.02;
-  }
-
-  .ln-desc {
-    font-size: 13px;
-    line-height: 1.7;
-  }
-
-  .ln-label {
-    font-size: 10px;
-    letter-spacing: 0.14em;
-  }
-
-  .ln-code-txt {
-    font-size: clamp(12px, 3.6vw, 14px);
-  }
-
-  .ln-copy {
-    font-size: 11px;
-  }
-
-  .ln-timer-head {
-    font-size: 10px;
-    line-height: 1.45;
-  }
-
-  .ln-timer-grid b {
-    font-size: 18px;
-  }
-
-  .ln-timer-grid small {
-    font-size: 9px;
-    letter-spacing: 0.12em;
-  }
-
-  .ln-steps span {
-    font-size: 10px;
-    line-height: 1.35;
-  }
-
-  .ln-cta {
-    font-size: 12px;
-    letter-spacing: 0.08em;
-  }
-
-  .ln-micro {
-    font-size: 9px;
-    letter-spacing: 0.15em;
-  }
-}
-
-/* Very small phones */
-@media (max-width: 350px) {
-  .ln-left-head,
-  .ln-left-foot {
-    font-size: 8.5px;
-  }
-
-  .ln-perks {
-    gap: 6px;
-  }
-
-  .ln-perks span,
-  .ln-steps span {
-    font-size: 9px;
-  }
-
-  .ln-right h2 {
-    font-size: 28px;
-  }
-
-  .ln-timer-head {
-    flex-wrap: wrap;
-  }
-
-  .ln-timer-head span:last-child {
-    text-align: left;
-  }
-}
-
-/* Respect reduced-motion settings */
-@media (prefers-reduced-motion: reduce) {
-  .ln-trigger,
-  .ln-ticker-track,
-  .ln-dot,
-  .ln-cta::after {
-    animation: none !important;
   }
 }
