@@ -32,7 +32,7 @@
   font: inherit;
 }
 
-/* Left visual panel: logo and moving carousel only */
+/* البانل لكحل: غير الكاروسيل لتحت */
 .visual {
   position: relative;
   display: flex;
@@ -44,21 +44,6 @@
   overflow: hidden;
   background: #050505;
   color: #fff;
-}
-
-.visualLogo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-}
-
-.visualLogo img {
-  display: block;
-  width: 112px;
-  height: 112px;
-  object-fit: contain;
-  filter: brightness(0) invert(1);
 }
 
 .visualTicker {
@@ -99,7 +84,7 @@
   }
 }
 
-/* Right side */
+/* الجهة ديال تسجيل الدخول */
 .authPanel {
   display: flex;
   flex-direction: column;
@@ -132,7 +117,7 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: brightness(0);
+  filter: none;
 }
 
 .backLink {
@@ -458,11 +443,6 @@
     height: 218px;
   }
 
-  .visualLogo img {
-    width: 88px;
-    height: 88px;
-  }
-
   .visualTicker {
     bottom: 17px;
   }
@@ -486,11 +466,6 @@
   .visual {
     min-height: 164px;
     height: 164px;
-  }
-
-  .visualLogo img {
-    width: 72px;
-    height: 72px;
   }
 
   .visualTicker {

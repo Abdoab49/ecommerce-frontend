@@ -29,9 +29,7 @@ function Icon({ name, size = 18, strokeWidth = 1.7 }) {
 
     case "phone":
       graphic = (
-        <>
-          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.79a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.29-1.27a2 2 0 0 1 2.11-.45c.89.34 1.83.58 2.79.7A2 2 0 0 1 22 16.92Z" />
-        </>
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.79a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.29-1.27a2 2 0 0 1 2.11-.45c.89.34 1.83.58 2.79.7A2 2 0 0 1 22 16.92Z" />
       );
       break;
 
@@ -154,7 +152,6 @@ function TextField({
   autoCapitalize,
   inputMode,
   placeholder,
-  required = true,
 }) {
   return (
     <div className={styles.field}>
@@ -178,7 +175,7 @@ function TextField({
           autoCapitalize={autoCapitalize}
           inputMode={inputMode}
           placeholder={placeholder}
-          required={required}
+          required
         />
       </div>
     </div>
@@ -532,10 +529,6 @@ export default function Login() {
   return (
     <div className={styles.page}>
       <section className={styles.visual} aria-label="LANADA">
-        <div className={styles.visualLogo}>
-          <img src="/logo512.png" alt="LANADA" />
-        </div>
-
         <div
           className={styles.visualTicker}
           aria-label="Collection highlights"
@@ -544,6 +537,7 @@ export default function Login() {
             <span>
               NEW ARRIVALS — MEMBERS ACCESS — EVERYDAY STYLE —
             </span>
+
             <span aria-hidden="true">
               NEW ARRIVALS — MEMBERS ACCESS — EVERYDAY STYLE —
             </span>
@@ -659,7 +653,9 @@ export default function Login() {
                   onChange={(event) => setSignupPassword(event.target.value)}
                   autoComplete="new-password"
                   show={showPassword}
-                  onToggle={() => setShowPassword((current) => !current)}
+                  onToggle={() =>
+                    setShowPassword((current) => !current)
+                  }
                 />
 
                 <PasswordField
@@ -699,7 +695,9 @@ export default function Login() {
                   onChange={(event) => setLoginPassword(event.target.value)}
                   autoComplete="current-password"
                   show={showPassword}
-                  onToggle={() => setShowPassword((current) => !current)}
+                  onToggle={() =>
+                    setShowPassword((current) => !current)
+                  }
                 />
               </>
             )}
