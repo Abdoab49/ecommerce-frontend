@@ -1,817 +1,319 @@
-/* ==========================================
-   LANADA NOIR — PREMIUM GIFT BUTTON
-   BLACK & WHITE GIVEAWAY EXPERIENCE
-========================================== */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap");
 
-.lanada-noir-overlay,
-.lanada-noir-overlay * {
+.lc-overlay,
+.lc-overlay *,
+.lc-trigger {
   box-sizing: border-box;
 }
 
-/* ==========================================
-   FLOATING GIFT BUTTON
-========================================== */
-
-.lanada-noir-trigger {
+.lc-overlay {
   position: fixed;
-  right: 25px;
-  bottom: 95px;
-  z-index: 9998;
-
-  width: 72px;
-  height: 72px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 50%;
-
-  background: #050505;
-  color: #fff;
-
-  box-shadow:
-    0 0 0 4px rgba(255, 255, 255, 0.06),
-    0 0 25px rgba(255, 255, 255, 0.16),
-    0 10px 35px rgba(0, 0, 0, 0.55);
-
-  cursor: pointer;
-
-  isolation: isolate;
-
-  transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease,
-    background 0.3s ease;
-}
-
-.lanada-noir-trigger:hover {
-  transform: translateY(-5px) scale(1.04);
-
-  background: #171717;
-
-  box-shadow:
-    0 0 0 5px rgba(255, 255, 255, 0.1),
-    0 0 35px rgba(255, 255, 255, 0.28),
-    0 14px 40px rgba(0, 0, 0, 0.65);
-}
-
-.lanada-trigger-ring {
-  position: absolute;
-  inset: -6px;
-
-  z-index: -1;
-
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 50%;
-
-  animation: lanadaGiftRing 3s ease-out infinite;
-}
-
-.lanada-trigger-gift {
-  width: 26px;
-  height: 26px;
-
-  stroke: #fff;
-  stroke-width: 1.35;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-
-  transition:
-    transform 0.3s ease,
-    stroke-width 0.3s ease;
-}
-
-.lanada-noir-trigger:hover .lanada-trigger-gift {
-  transform: scale(1.1);
-  stroke-width: 1.6;
-}
-
-.lanada-trigger-label {
-  color: #fff;
-
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 7px;
-  font-weight: 800;
-
-  letter-spacing: 1.3px;
-  line-height: 1.1;
-  text-align: center;
-}
-
-/* Ring animation */
-
-@keyframes lanadaGiftRing {
-  0% {
-    opacity: 0.7;
-    transform: scale(0.95);
-  }
-
-  70% {
-    opacity: 0;
-    transform: scale(1.3);
-  }
-
-  100% {
-    opacity: 0;
-    transform: scale(1.3);
-  }
-}
-
-/* ==========================================
-   POPUP OVERLAY
-========================================== */
-
-.lanada-noir-overlay {
-  position: fixed;
+  z-index: 9999;
   inset: 0;
-
-  z-index: 99999;
-
+  padding: 20px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 22px;
-
-  background: rgba(0, 0, 0, 0.86);
-
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-
-  animation: noirFadeIn 0.3s ease both;
+  overflow-y: auto;
+  color: #0a0a0a;
+  background: rgba(10, 10, 10, 0.88);
+  font-family: "Archivo", Arial, sans-serif;
+  animation: lc-fade 220ms ease both;
 }
 
-/* ==========================================
-   MAIN MODAL
-========================================== */
-
-.lanada-noir-modal {
-  position: relative;
-
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-
-  width: 100%;
-  max-width: 850px;
-  min-height: 520px;
-
-  overflow: hidden;
-
-  background: #fff;
-  color: #080808;
-
-  box-shadow: 0 35px 110px rgba(0, 0, 0, 0.65);
-
-  animation:
-    noirModalIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1)
-    both;
-}
-
-/* CLOSE BUTTON */
-
-.lanada-noir-close {
-  position: absolute;
-
-  top: 17px;
-  right: 17px;
-
-  z-index: 10;
-
-  width: 36px;
-  height: 36px;
-
-  display: grid;
-  place-items: center;
-
-  border: 1px solid #dedede;
-  border-radius: 50%;
-
-  background: #fff;
-  color: #111;
-
-  font-size: 25px;
-  font-weight: 300;
-  line-height: 1;
-
+.lc-overlay button,
+.lc-trigger {
+  font-family: inherit;
   cursor: pointer;
-
-  transition: all 0.25s ease;
 }
 
-.lanada-noir-close:hover {
-  border-color: #000;
-  background: #000;
-  color: #fff;
-
-  transform: rotate(90deg);
+.lc-overlay button:focus-visible {
+  outline: 3px solid #767676;
+  outline-offset: 3px;
 }
 
-/* ==========================================
-   LEFT BLACK PANEL
-========================================== */
+/* Coupon */
 
-.lanada-noir-left {
+.lc-coupon {
   position: relative;
-
-  min-height: 520px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-
-  overflow: hidden;
-
-  padding: 65px 38px 48px;
-
-  background:
-    radial-gradient(
-      ellipse at 50% 46%,
-      rgba(255, 255, 255, 0.075),
-      transparent 48%
-    ),
-    #050505;
-
-  color: #fff;
+  width: 100%;
+  max-width: 940px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  outline: 0;
+  animation: lc-enter 480ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-.lanada-noir-left::before {
-  position: absolute;
-  inset: 17px;
-
-  border: 1px solid rgba(255, 255, 255, 0.15);
-
-  content: "";
-  pointer-events: none;
-}
-
-.lanada-noir-topline {
-  position: absolute;
-
-  top: 37px;
-  left: 42px;
-  right: 42px;
-
-  z-index: 2;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.lanada-noir-topline span:first-child {
-  font-size: 23px;
-  font-weight: 900;
-  letter-spacing: 6px;
-}
-
-.lanada-noir-topline span:last-child {
-  color: #888;
-  font-size: 8px;
-  letter-spacing: 2px;
-}
-
-.lanada-noir-edition {
-  position: relative;
-  z-index: 2;
-
-  margin-top: 36px;
-
-  color: #a9a9a9;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 3.5px;
-
-  text-align: center;
-}
-
-.lanada-noir-number-wrap {
-  position: relative;
-  z-index: 2;
-
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-
-  margin-top: 37px;
-
-  color: #fff;
-}
-
-.lanada-noir-number {
-  font-family: Arial, Helvetica, sans-serif;
-
-  font-size: clamp(135px, 19vw, 190px);
-  font-weight: 900;
-  letter-spacing: -13px;
-  line-height: 0.83;
-}
-
-.lanada-noir-percent {
-  margin-top: 9px;
-
-  font-size: 48px;
-  font-weight: 300;
-}
-
-.lanada-noir-off {
-  position: relative;
-  z-index: 2;
-
-  margin-top: 17px;
-
-  color: #d4d4d4;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 4px;
-
-  text-align: center;
-}
-
-.lanada-noir-rule {
-  position: relative;
-  z-index: 2;
-
-  width: 45px;
-  height: 1px;
-
-  margin-top: 34px;
-
-  background: #fff;
-}
-
-.lanada-noir-manifesto {
-  position: relative;
-  z-index: 2;
-
-  margin: 22px 0 0;
-
-  color: #d5d5d5;
-
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 18px;
-  font-style: italic;
-  line-height: 1.5;
-  letter-spacing: 1px;
-
-  text-align: center;
-}
-
-.lanada-noir-left-footer {
-  position: absolute;
-
-  right: 42px;
-  bottom: 37px;
-  left: 42px;
-
-  z-index: 2;
-
-  display: flex;
-  justify-content: space-between;
-
-  color: #777;
-  font-size: 7px;
-  font-weight: 600;
-  letter-spacing: 2px;
-}
-
-.lanada-noir-outline {
-  position: absolute;
-
-  border: 1px solid rgba(255, 255, 255, 0.055);
-  border-radius: 50%;
-
-  pointer-events: none;
-}
-
-.lanada-noir-outline.one {
-  width: 410px;
-  height: 410px;
-}
-
-.lanada-noir-outline.two {
-  width: 470px;
-  height: 470px;
-}
-
-/* ==========================================
-   RIGHT WHITE PANEL
-========================================== */
-
-.lanada-noir-right {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-
-  padding: 65px 48px 42px;
-
-  background: #fff;
-  color: #080808;
-}
-
-.lanada-noir-brand {
-  margin-bottom: 36px;
-
-  font-size: 25px;
-  font-weight: 900;
-  letter-spacing: 7px;
-}
-
-.lanada-noir-brand span {
-  color: #777;
-}
-
-.lanada-noir-kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  color: #777;
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: 2px;
-}
-
-.lanada-noir-kicker span {
-  width: 20px;
-  height: 1px;
-
-  background: #111;
-}
-
-.lanada-noir-right h2 {
-  margin: 21px 0 0;
-
-  color: #080808;
-
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(38px, 4.7vw, 52px);
-  font-weight: 400;
-  letter-spacing: -2px;
-  line-height: 0.99;
-}
-
-.lanada-noir-right h2 em {
-  font-weight: 400;
-
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
-}
-
-.lanada-noir-description {
-  max-width: 300px;
-
-  margin: 20px 0 29px;
-
-  color: #777;
-  font-size: 12px;
-  line-height: 1.9;
-}
-
-/* ==========================================
-   PROMO CODE
-========================================== */
-
-.lanada-noir-code-heading {
-  margin-bottom: 10px;
-
-  color: #777;
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: 2px;
-}
-
-.lanada-noir-code-card {
-  min-height: 54px;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 7px;
-
-  padding: 7px 7px 7px 13px;
-
-  border: 1px solid #e2e2e2;
-
-  background: #f7f7f7;
-}
-
-.lanada-noir-code {
+.lc-main,
+.lc-stub {
+  --cut: #0000 17px, #000 17.5px;
   min-width: 0;
-  overflow: hidden;
-
-  color: #090909;
-
-  font-size: clamp(12px, 1.8vw, 16px);
-  font-weight: 900;
-  letter-spacing: 1px;
-  white-space: nowrap;
-}
-
-.lanada-noir-copy {
-  flex-shrink: 0;
-
-  min-width: 73px;
-  height: 38px;
-
-  padding: 0 12px;
-
-  border: 1px solid #000;
-
-  background: #000;
-  color: #fff;
-
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: 1px;
-
-  cursor: pointer;
-
-  transition: all 0.25s ease;
-}
-
-.lanada-noir-copy:hover {
   background: #fff;
-  color: #000;
 }
 
-.lanada-noir-copy.copied {
-  background: #fff;
-  color: #000;
-}
+/* The masks cut the round notches between the two parts */
 
-/* ==========================================
-   EXPIRATION
-========================================== */
-
-.lanada-noir-expiry {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-
-  margin-top: 19px;
-}
-
-.lanada-noir-expiry-mark {
-  width: 23px;
-  height: 23px;
-
-  display: grid;
-  place-items: center;
-
-  border: 1px solid #bbb;
-  border-radius: 50%;
-
-  color: #555;
-
-  font-family: Georgia, serif;
-  font-size: 13px;
-  font-style: italic;
-}
-
-.lanada-noir-expiry > div {
+.lc-main {
+  padding: 40px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  -webkit-mask:
+    radial-gradient(circle at 100% 0, var(--cut)) top / 100% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, var(--cut)) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at 100% 0, var(--cut)) top / 100% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, var(--cut)) bottom / 100% 51% no-repeat;
 }
 
-.lanada-noir-expiry strong {
-  color: #171717;
-
-  font-size: 8px;
-  font-weight: 900;
-  letter-spacing: 1.3px;
-}
-
-.lanada-noir-expiry div span {
-  color: #858585;
-  font-size: 10px;
-}
-
-/* ==========================================
-   CTA
-========================================== */
-
-.lanada-noir-cta {
-  width: 100%;
-  min-height: 51px;
-
+.lc-stub {
+  padding: 72px 32px 34px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: center;
-  gap: 17px;
-
-  margin-top: 25px;
-
-  border: 1px solid #000;
-
-  background: #000;
-  color: #fff;
-
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 1.7px;
-
-  cursor: pointer;
-
-  transition: all 0.25s ease;
+  border-left: 2px dashed #a3a3a3;
+  -webkit-mask:
+    radial-gradient(circle at 0 0, var(--cut)) top / 100% 51% no-repeat,
+    radial-gradient(circle at 0 100%, var(--cut)) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at 0 0, var(--cut)) top / 100% 51% no-repeat,
+    radial-gradient(circle at 0 100%, var(--cut)) bottom / 100% 51% no-repeat;
+  -webkit-mask-origin: border-box;
+  mask-origin: border-box;
 }
 
-.lanada-noir-cta:hover {
-  background: #fff;
-  color: #000;
+.lc-close {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+  color: #0a0a0a;
+  background: transparent;
+  border: 0;
 }
 
-.lanada-noir-cta span {
+.lc-close:hover {
+  background: #eeeeee;
+}
+
+.lc-close svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+/* Offer */
+
+.lc-brand {
+  margin: 0 0 56px;
+  color: #0a0a0a;
+  font-size: 18px;
+  font-weight: 850;
+  font-stretch: 125%;
+}
+
+.lc-main h2 {
+  margin: 0;
+  color: #0a0a0a;
+}
+
+.lc-number,
+.lc-off {
+  display: block;
+}
+
+.lc-number {
+  margin-left: -0.04em;
+  font-size: clamp(110px, 17vw, 190px);
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+}
+
+.lc-off {
+  margin-top: 26px;
+  font-size: 30px;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.lc-text {
+  max-width: 400px;
+  margin: 14px 0 0;
+  color: #595959;
   font-size: 16px;
-  transition: transform 0.25s ease;
+  line-height: 1.55;
 }
 
-.lanada-noir-cta:hover span {
-  transform: translate(3px, -3px);
+/* Code */
+
+.lc-label {
+  margin: 0 0 8px;
+  color: #595959;
+  font-size: 15px;
+  font-weight: 600;
 }
 
-.lanada-noir-terms {
-  margin-top: 20px;
-
-  color: #aaa;
-
-  font-size: 7px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-
-  text-align: center;
+.lc-code {
+  margin: 0 0 24px;
+  color: #0a0a0a;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  user-select: all;
 }
 
-/* ==========================================
-   ANIMATIONS
-========================================== */
+.lc-copy,
+.lc-shop {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 18px;
+  border: 2px solid #0a0a0a;
+  font-size: 16px;
+  font-weight: 750;
+  transition: color 160ms ease, background 160ms ease;
+}
 
-@keyframes noirFadeIn {
+.lc-copy {
+  color: #fff;
+  background: #0a0a0a;
+}
+
+.lc-copy:hover {
+  background: #333;
+}
+
+.lc-shop {
+  margin-top: 10px;
+  color: #0a0a0a;
+  background: #fff;
+}
+
+.lc-shop:hover {
+  background: #eeeeee;
+}
+
+.lc-note {
+  margin: 22px 0 0;
+  color: #595959;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Floating button */
+
+.lc-trigger {
+  position: fixed;
+  z-index: 900;
+  right: 20px;
+  bottom: 20px;
+  min-height: 52px;
+  padding: 0 22px;
+  color: #fff;
+  background: #0a0a0a;
+  border: 2px solid #fff;
+  font-family: "Archivo", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 750;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.lc-trigger:hover {
+  color: #0a0a0a;
+  background: #fff;
+  border-color: #0a0a0a;
+}
+
+.lc-trigger:focus-visible {
+  outline: 3px solid #767676;
+  outline-offset: 3px;
+}
+
+@keyframes lc-fade {
+  from { opacity: 0; }
+}
+
+@keyframes lc-enter {
   from {
     opacity: 0;
-  }
-
-  to {
-    opacity: 1;
+    transform: translateY(28px);
   }
 }
 
-@keyframes noirModalIn {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.985);
+/* Mobile: the code tears off from the bottom */
+
+@media (max-width: 820px) {
+  .lc-overlay {
+    padding: 16px;
   }
 
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* ==========================================
-   TABLET & MOBILE
-========================================== */
-
-@media (max-width: 700px) {
-  .lanada-noir-overlay {
-    padding: 12px;
+  .lc-coupon {
+    max-width: 460px;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .lanada-noir-modal {
-    display: grid;
-    grid-template-columns: 1fr;
-
-    max-width: 430px;
-    max-height: calc(100vh - 24px);
-
-    overflow-y: auto;
+  .lc-main {
+    padding: 26px 24px 30px;
+    -webkit-mask:
+      radial-gradient(circle at 0 100%, var(--cut)) left / 51% 100% no-repeat,
+      radial-gradient(circle at 100% 100%, var(--cut)) right / 51% 100% no-repeat;
+    mask:
+      radial-gradient(circle at 0 100%, var(--cut)) left / 51% 100% no-repeat,
+      radial-gradient(circle at 100% 100%, var(--cut)) right / 51% 100% no-repeat;
   }
 
-  .lanada-noir-left {
-    min-height: 295px;
-    padding: 55px 25px 35px;
+  .lc-stub {
+    padding: 28px 24px 24px;
+    border-top: 2px dashed #a3a3a3;
+    border-left: 0;
+    -webkit-mask:
+      radial-gradient(circle at 0 0, var(--cut)) left / 51% 100% no-repeat,
+      radial-gradient(circle at 100% 0, var(--cut)) right / 51% 100% no-repeat;
+    mask:
+      radial-gradient(circle at 0 0, var(--cut)) left / 51% 100% no-repeat,
+      radial-gradient(circle at 100% 0, var(--cut)) right / 51% 100% no-repeat;
+    -webkit-mask-origin: border-box;
+    mask-origin: border-box;
   }
 
-  .lanada-noir-topline {
-    top: 26px;
-    left: 34px;
-    right: 34px;
+  .lc-brand {
+    margin-bottom: 36px;
   }
 
-  .lanada-noir-topline span:first-child {
-    font-size: 19px;
+  .lc-number {
+    font-size: clamp(84px, 28vw, 150px);
   }
 
-  .lanada-noir-edition {
-    margin-top: 22px;
-    font-size: 8px;
-  }
-
-  .lanada-noir-number-wrap {
-    margin-top: 25px;
-  }
-
-  .lanada-noir-number {
-    font-size: 112px;
-  }
-
-  .lanada-noir-percent {
-    font-size: 33px;
-  }
-
-  .lanada-noir-off {
-    margin-top: 12px;
-  }
-
-  .lanada-noir-rule {
+  .lc-off {
     margin-top: 20px;
+    font-size: 25px;
   }
 
-  .lanada-noir-manifesto {
-    margin-top: 12px;
+  .lc-text {
     font-size: 15px;
   }
 
-  .lanada-noir-left-footer {
-    display: none;
+  .lc-code {
+    margin-bottom: 18px;
+    font-size: 22px;
   }
 
-  .lanada-noir-right {
-    padding: 34px 30px 27px;
-  }
-
-  .lanada-noir-brand {
-    margin-bottom: 24px;
-    font-size: 21px;
-  }
-
-  .lanada-noir-right h2 {
-    font-size: 42px;
-  }
-
-  .lanada-noir-description {
-    margin: 14px 0 21px;
-  }
-
-  .lanada-noir-close {
-    top: 12px;
-    right: 12px;
+  .lc-note {
+    margin-top: 16px;
   }
 }
-
-/* SMALL MOBILE */
-
-@media (max-width: 380px) {
-  .lanada-noir-left {
-    min-height: 255px;
-  }
-
-  .lanada-noir-number {
-    font-size: 95px;
-  }
-
-  .lanada-noir-right {
-    padding: 28px 19px 23px;
-  }
-
-  .lanada-noir-right h2 {
-    font-size: 36px;
-  }
-
-  .lanada-noir-code {
-    font-size: 11px;
-    letter-spacing: 0.4px;
-  }
-
-  .lanada-noir-copy {
-    min-width: 65px;
-    padding: 0 8px;
-  }
-
-  .lanada-noir-trigger {
-    right: 14px;
-    bottom: 83px;
-
-    width: 62px;
-    height: 62px;
-  }
-}
-
-/* ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
-  .lanada-noir-overlay,
-  .lanada-noir-modal,
-  .lanada-noir-modal *,
-  .lanada-noir-trigger,
-  .lanada-trigger-ring {
-    animation: none !important;
-    transition: none !important;
+  .lc-overlay,
+  .lc-coupon {
+    animation: none;
   }
 }
