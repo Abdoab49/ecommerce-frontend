@@ -14,16 +14,6 @@ const GoogleIcon = () => (
   </svg>
 );
 
-const Field = ({ id, label, wide, action, ...inputProps }) => (
-  <div className={`${styles.field} ${wide ? styles.wide : ''}`}>
-    <label htmlFor={id}>{label}</label>
-    <div className={styles.fieldRow}>
-      <input id={id} {...inputProps} />
-      {action}
-    </div>
-  </div>
-);
-
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -31,13 +21,11 @@ const Login = () => {
 
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
-
   const [signupFullName, setSignupFullName] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPhone, setSignupPhone] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
   const [signupConfirm, setSignupConfirm] = useState('');
-
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -52,57 +40,34 @@ const Login = () => {
       setError('Invalid server response.');
       return;
     }
-
     localStorage.setItem('lanada_user_id', data.userId);
     localStorage.setItem('lanada_user', JSON.stringify(data.user));
-
     if (Object.prototype.hasOwnProperty.call(data, 'giveaway')) {
-      if (data.giveaway) {
-        localStorage.setItem(
-          'lanada_giveaway_reward',
-          JSON.stringify(data.giveaway)
-        );
-      } else {
-        localStorage.removeItem('lanada_giveaway_reward');
-      }
-
-      if (!data.giveawaySessionToken) {
-        localStorage.removeItem('lanada_giveaway_session_token');
-      }
+      if (data.giveaway) localStorage.setItem('lanada_giveaway_reward', JSON.stringify(data.giveaway));
+      else localStorage.removeItem('lanada_giveaway_reward');
+      if (!data.giveawaySessionToken) localStorage.removeItem('lanada_giveaway_session_token');
     }
-
-    if (data.giveawaySessionToken) {
-      localStorage.setItem(
-        'lanada_giveaway_session_token',
-        data.giveawaySessionToken
-      );
-    }
-
+    if (data.giveawaySessionToken) localStorage.setItem('lanada_giveaway_session_token', data.giveawaySessionToken);
     window.dispatchEvent(new Event('userChanged'));
     window.dispatchEvent(new Event('lanada-giveaway-updated'));
     window.dispatchEvent(new Event('giveawayRewardUpdated'));
-
     navigate(destination);
   };
 
   const authenticate = async (path, body, fallbackMessage, destination) => {
     setError('');
     setLoading(true);
-
     try {
       const response = await fetch(`${API}/auth/${path}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
       });
-
       const data = await response.json();
-
       if (!response.ok || !data.success) {
         setError(data.message || fallbackMessage);
         return;
       }
-
       saveUserSession(data, destination);
     } catch (err) {
       console.error(`Auth error (${path}):`, err);
@@ -113,16 +78,8 @@ const Login = () => {
   };
 
   const handleGoogleSuccess = (tokenResponse) => {
-    const credential =
-      tokenResponse?.credential ||
-      tokenResponse?.id_token ||
-      tokenResponse?.access_token;
-
-    if (!credential) {
-      setError('Google authentication token was not received.');
-      return;
-    }
-
+    const credential = tokenResponse?.credential || tokenResponse?.id_token || tokenResponse?.access_token;
+    if (!credential) { setError('Google authentication token was not received.'); return; }
     authenticate('google', { credential }, 'Google login failed.', '/');
   };
 
@@ -131,241 +88,121 @@ const Login = () => {
     prompt: 'select_account',
     onSuccess: handleGoogleSuccess,
     onError: () => setError('Google login failed. Please try again.'),
-    onNonOAuthError: () =>
-      setError('Google sign-in window was closed or blocked.')
+    onNonOAuthError: () => setError('Google sign-in window was closed or blocked.')
   });
 
   const handleLogin = (e) => {
     e.preventDefault();
-
-    authenticate(
-      'login',
-      { email: loginEmail.trim(), password: loginPassword },
-      'Incorrect email or password.',
-      '/orders'
-    );
+    authenticate('login', { email: loginEmail.trim(), password: loginPassword }, 'Incorrect email or password.', '/orders');
   };
 
   const handleSignup = (e) => {
     e.preventDefault();
-
-    if (signupFullName.trim().length < 3) {
-      setError('Full name must contain at least 3 characters.');
-      return;
-    }
-
-    if (signupPassword.length < 6) {
-      setError('Password must contain at least 6 characters.');
-      return;
-    }
-
-    if (signupPassword !== signupConfirm) {
-      setError('Passwords do not match.');
-      return;
-    }
-
-    authenticate(
-      'signup',
-      {
-        email: signupEmail.trim(),
-        password: signupPassword,
-        fullName: signupFullName.trim(),
-        phone: signupPhone.trim()
-      },
-      'Could not create your account.',
-      '/orders'
-    );
+    if (signupFullName.trim().length < 3) return setError('Full name must contain at least 3 characters.');
+    if (signupPassword.length < 6) return setError('Password must contain at least 6 characters.');
+    if (signupPassword !== signupConfirm) return setError('Passwords do not match.');
+    authenticate('signup', { email: signupEmail.trim(), password: signupPassword, fullName: signupFullName.trim(), phone: signupPhone.trim() }, 'Could not create your account.', '/orders');
   };
 
   const passwordType = showPassword ? 'text' : 'password';
 
-  const passwordToggle = (
-    <button
-      type="button"
-      className={styles.toggle}
-      onClick={() => setShowPassword((current) => !current)}
-      aria-label={showPassword ? 'Hide password' : 'Show password'}
-    >
-      {showPassword ? 'Hide' : 'Show'}
-    </button>
-  );
-
   return (
     <main className={styles.page}>
-      <header className={styles.topbar}>
-        <Link to="/" className={styles.logo} aria-label="LANADA Home">
-          <img src="/logo512.png" alt="" />
-        </Link>
-        <Link to="/" className={styles.back}>Back to shop</Link>
-      </header>
+      <div className={styles.shell}>
+        <header className={styles.topbar}>
+          <Link to="/" className={styles.logo}>
+            <img src="/logo512.png" alt="LANADA" />
+            <span>LANADA</span>
+          </Link>
+          <Link to="/" className={styles.back}>← Back to shop</Link>
+        </header>
 
-      <div className={styles.stage}>
-        <section className={styles.intro}>
-        </section>
+        <div className={styles.layout}>
+          {/* LEFT VISUAL */}
+          <section className={styles.visual}>
+            <img className={styles.visualImg} src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80" alt="" />
+            <div className={styles.visualShade} />
+            <div className={styles.visualContent}>
+              <div className={styles.visualEyebrow}>EST. 2025 — CASABLANCA</div>
+              <h1>Wear the<br /><em>moment.</em></h1>
+              <p>Join 50,000+ members. New drops every Friday, private rewards and free delivery over 500 DH.</p>
+              <div className={styles.visualStats}>
+                <div><strong>50K+</strong><span>Members</span></div>
+                <div><strong>4.9★</strong><span>Trustpilot</span></div>
+                <div><strong>-20%</strong><span>First order</span></div>
+              </div>
+            </div>
+            <div className={styles.visualTicker}><div><span>LANADA • NEW SEASON • PRIVATE CLUB • FREE DELIVERY • LANADA • NEW SEASON • PRIVATE CLUB • FREE DELIVERY •&nbsp;</span><span>LANADA • NEW SEASON • PRIVATE CLUB • FREE DELIVERY • LANADA • NEW SEASON • PRIVATE CLUB • FREE DELIVERY •&nbsp;</span></div></div>
+          </section>
 
-        <div className={styles.hanger} key={isSignup ? 'signup' : 'login'}>
-          <span className={styles.string} aria-hidden="true" />
+          {/* RIGHT FORM */}
+          <section className={styles.panel}>
+            <div className={styles.card}>
+              <div className={styles.cardHead}>
+                <p className={styles.kicker}>{isSignup ? 'JOIN THE CLUB' : 'WELCOME BACK'}</p>
+                <h2>{isSignup ? 'Create your account.' : 'Sign in.'}</h2>
+                <p className={styles.sub}>{isSignup ? 'Get -20% on your first order and early access.' : 'Access your orders and rewards.'}</p>
+              </div>
 
-          <section className={styles.tag}>
-            <span className={styles.eyelet} aria-hidden="true" />
+              <nav className={styles.tabs}>
+                <Link to="/login" className={!isSignup ? styles.active : ''}>Sign in</Link>
+                <Link to="/signup" className={isSignup ? styles.active : ''}>Create account</Link>
+              </nav>
 
-            <nav className={styles.switcher} aria-label="Account access">
-              <Link
-                to="/login"
-                className={!isSignup ? styles.active : ''}
-                aria-current={!isSignup ? 'page' : undefined}
-              >
-                Sign in
-              </Link>
-              <Link
-                to="/signup"
-                className={isSignup ? styles.active : ''}
-                aria-current={isSignup ? 'page' : undefined}
-              >
-                Create account
-              </Link>
-            </nav>
+              {!isSignup && (
+                <>
+                  <button type="button" className={styles.google} disabled={loading} onClick={() => { setError(''); googleLogin(); }}>
+                    <GoogleIcon /> Continue with Google
+                  </button>
+                  <div className={styles.divider}><span>OR WITH EMAIL</span></div>
+                </>
+              )}
 
-            <form onSubmit={isSignup ? handleSignup : handleLogin}>
-              <div className={styles.fields}>
+              <form onSubmit={isSignup ? handleSignup : handleLogin} className={styles.form}>
                 {isSignup ? (
                   <>
-                    <Field
-                      wide
-                      id="signup-name"
-                      label="Full name"
-                      name="fullName"
-                      type="text"
-                      placeholder="Your full name"
-                      autoComplete="name"
-                      value={signupFullName}
-                      onChange={(e) => setSignupFullName(e.target.value)}
-                      required
-                    />
-                    <Field
-                      wide
-                      id="signup-email"
-                      label="Email"
-                      name="email"
-                      type="email"
-                      placeholder="you@example.com"
-                      autoComplete="email"
-                      value={signupEmail}
-                      onChange={(e) => setSignupEmail(e.target.value)}
-                      required
-                    />
-                    <Field
-                      wide
-                      id="signup-phone"
-                      label="Phone (optional)"
-                      name="phone"
-                      type="tel"
-                      placeholder="+212 6XX XXX XXX"
-                      autoComplete="tel"
-                      value={signupPhone}
-                      onChange={(e) => setSignupPhone(e.target.value)}
-                    />
-                    <Field
-                      id="signup-password"
-                      label="Password"
-                      name="password"
-                      type={passwordType}
-                      placeholder="6+ characters"
-                      autoComplete="new-password"
-                      value={signupPassword}
-                      onChange={(e) => setSignupPassword(e.target.value)}
-                      required
-                    />
-                    <Field
-                      id="signup-confirm"
-                      label="Confirm"
-                      name="confirmPassword"
-                      type={passwordType}
-                      placeholder="Repeat it"
-                      autoComplete="new-password"
-                      value={signupConfirm}
-                      onChange={(e) => setSignupConfirm(e.target.value)}
-                      required
-                      action={passwordToggle}
-                    />
+                    <label className={styles.label}>Full name<input value={signupFullName} onChange={e=>setSignupFullName(e.target.value)} placeholder="Your full name" required /></label>
+                    <div className={styles.grid2}>
+                      <label className={styles.label}>Email<input type="email" value={signupEmail} onChange={e=>setSignupEmail(e.target.value)} placeholder="you@example.com" required /></label>
+                      <label className={styles.label}>Phone <span>Optional</span><input type="tel" value={signupPhone} onChange={e=>setSignupPhone(e.target.value)} placeholder="+212 6XX XXX XXX" /></label>
+                    </div>
+                    <div className={styles.grid2}>
+                      <label className={styles.label}>Password<input type={passwordType} value={signupPassword} onChange={e=>setSignupPassword(e.target.value)} placeholder="Min. 6" required /></label>
+                      <label className={styles.label}>Confirm<input type={passwordType} value={signupConfirm} onChange={e=>setSignupConfirm(e.target.value)} placeholder="Repeat it" required /></label>
+                    </div>
                   </>
                 ) : (
                   <>
-                    <Field
-                      wide
-                      id="login-email"
-                      label="Email"
-                      name="email"
-                      type="email"
-                      placeholder="you@example.com"
-                      autoComplete="username"
-                      value={loginEmail}
-                      onChange={(e) => setLoginEmail(e.target.value)}
-                      required
-                    />
-                    <Field
-                      wide
-                      id="login-password"
-                      label="Password"
-                      name="password"
-                      type={passwordType}
-                      placeholder="Your password"
-                      autoComplete="current-password"
-                      value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
-                      required
-                      action={passwordToggle}
-                    />
+                    <label className={styles.label}>Email<input type="email" value={loginEmail} onChange={e=>setLoginEmail(e.target.value)} placeholder="you@example.com" required autoComplete="username" /></label>
+                    <label className={styles.label}>
+                      <span className={styles.labelRow}>Password <Link to="/forgot-password">Forgot?</Link></span>
+                      <span className={styles.passWrap}>
+                        <input type={passwordType} value={loginPassword} onChange={e=>setLoginPassword(e.target.value)} placeholder="Your password" required autoComplete="current-password" />
+                        <button type="button" onClick={()=>setShowPassword(s=>!s)}>{showPassword?'Hide':'Show'}</button>
+                      </span>
+                    </label>
                   </>
                 )}
-              </div>
 
-              {!isSignup && (
-                <Link to="/forgot-password" className={styles.forgot}>
-                  Forgot password?
-                </Link>
-              )}
+                {isSignup && (
+                  <span className={styles.passWrap} style={{marginTop: 2}}>
+                    <input type="hidden" />
+                    <button type="button" onClick={()=>setShowPassword(s=>!s)} className={styles.showToggle}>{showPassword ? 'Hide passwords' : 'Show passwords'}</button>
+                  </span>
+                )}
 
-              {error && (
-                <p className={styles.error} role="alert">{error}</p>
-              )}
+                {error && <p className={styles.error}>⚠ {error}</p>}
 
-              <button
-                type="submit"
-                className={styles.submit}
-                disabled={loading}
-              >
-                {loading
-                  ? 'One moment...'
-                  : isSignup
-                    ? 'Create account'
-                    : 'Sign in'}
-              </button>
-            </form>
+                <button type="submit" className={styles.submit} disabled={loading}>
+                  {loading ? 'Please wait...' : isSignup ? 'Create account' : 'Sign in'} <span>→</span>
+                </button>
+              </form>
 
-            {!isSignup && (
-              <button
-                type="button"
-                className={styles.google}
-                disabled={loading}
-                onClick={() => {
-                  setError('');
-                  googleLogin();
-                }}
-              >
-                <GoogleIcon />
-                Continue with Google
-              </button>
-            )}
-
-            <footer className={styles.tagFooter}>
-              <span className={styles.barcode} aria-hidden="true" />
-              <p>
-                By continuing, you agree to our{' '}
-                <Link to="/terms">Terms</Link> and{' '}
-                <Link to="/privacy">Privacy Policy</Link>.
+              <p className={styles.switch}>
+                {isSignup ? 'Already have an account?' : "Don't have an account?"} <Link to={isSignup ? '/login' : '/signup'}>{isSignup ? 'Sign in' : 'Create account'}</Link>
               </p>
-            </footer>
+              <p className={styles.legal}>By continuing you agree to our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.</p>
+            </div>
           </section>
         </div>
       </div>
