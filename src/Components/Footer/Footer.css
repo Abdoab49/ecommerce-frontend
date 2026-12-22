@@ -1,508 +1,660 @@
-
-/* =========================================
-   LANADA — SIMPLE LUXURY FOOTER
-   BLACK & WHITE
-========================================= */
-
-.lanada-footer,
-.lanada-footer * {
-    box-sizing: border-box;
-}
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap");
 
 .lanada-footer {
-    width: 100%;
-    padding: 65px 20px 24px;
-    background: #050505;
-    color: #ffffff;
-    font-family: inherit;
+  --footer-bg: #080808;
+  --footer-panel: #111111;
+  --footer-white: #f7f7f7;
+  --footer-muted: #a4a4a4;
+  --footer-dim: #777777;
+  --footer-line: rgba(255, 255, 255, 0.16);
+
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background: var(--footer-bg);
+  color: var(--footer-white);
+  font-family: "Manrope", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.lanada-footer,
+.lanada-footer *,
+.lanada-footer *::before,
+.lanada-footer *::after {
+  box-sizing: border-box;
+}
+
+.lanada-footer button,
+.lanada-footer input {
+  font: inherit;
+}
+
+.lanada-footer a {
+  color: inherit;
 }
 
 .lanada-footer-container {
-    width: 100%;
-    max-width: 1100px;
-    margin: 0 auto;
+  width: calc(100% - 96px);
+  max-width: 1360px;
+  margin: 0 auto;
 }
 
-/* =========================================
-   LOGO
-========================================= */
+/* Top editorial line */
+.lanada-footer-overline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 68px;
+  border-bottom: 1px solid var(--footer-line);
+}
 
-.lanada-footer-logo-area {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
+.lanada-footer-overline-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lanada-footer-overline-brand {
+  color: var(--footer-white);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
+.lanada-footer-overline-divider {
+  width: 26px;
+  height: 1px;
+  background: #777;
+}
+
+.lanada-footer-overline-title,
+.lanada-footer-overline-note {
+  color: var(--footer-muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.17em;
+  line-height: 1.5;
+}
+
+.lanada-footer-overline-note {
+  text-align: right;
+}
+
+/* Main three-column area */
+.lanada-footer-main {
+  display: grid;
+  grid-template-columns:
+    minmax(170px, 0.78fr)
+    minmax(250px, 1.12fr)
+    minmax(320px, 1.25fr);
+  gap: clamp(38px, 5.5vw, 88px);
+  align-items: start;
+  padding: 66px 0 62px;
+  border-bottom: 1px solid var(--footer-line);
+}
+
+.lanada-footer-brand-area {
+  min-width: 0;
+}
+
+.lanada-footer-logo-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  padding: 10px;
+  border: 1px solid #e8e8e8;
+  background: #fff;
+  text-decoration: none;
+  transition:
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.lanada-footer-logo-frame:hover {
+  transform: translateY(-2px);
 }
 
 .lanada-footer-logo {
-    display: block;
-    width: 125px;
-    height: 75px;
-    object-fit: contain;
-    object-position: center;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: none;
 }
 
 .lanada-footer-logo-text {
-    color: #ffffff;
-    font-size: 39px;
-    font-weight: 900;
-    letter-spacing: 7px;
-}
-
-.lanada-footer-logo-text span {
-    color: #888888;
+  color: #111;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
 }
 
 .lanada-footer-tagline {
-    margin: 12px 0 0;
-    color: #858585;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 3px;
+  margin: 23px 0 10px;
+  color: var(--footer-white);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 25px;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  line-height: 1.08;
 }
 
-/* =========================================
-   ABOUT LANADA
-========================================= */
+.lanada-footer-brand-note {
+  max-width: 210px;
+  margin: 0;
+  color: var(--footer-muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
 
+/* About section */
 .lanada-footer-about {
-    max-width: 650px;
-    margin: 55px auto 0;
-    text-align: center;
+  min-width: 0;
+  padding-top: 4px;
 }
 
-.lanada-footer-about h2 {
-    margin: 0 0 15px;
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 3px;
+.lanada-footer-eyebrow {
+  margin: 0 0 17px;
+  color: var(--footer-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.19em;
+  line-height: 1.5;
 }
 
-.lanada-footer-about p {
-    max-width: 620px;
-    margin: 0 auto;
-    color: #999999;
-    font-size: 13px;
-    font-weight: 400;
-    line-height: 2;
+.lanada-footer-about-title {
+  margin: 0;
+  color: var(--footer-white);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(39px, 4vw, 53px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 0.96;
 }
 
-/* =========================================
-   NEWSLETTER
-========================================= */
+.lanada-footer-about-title em {
+  color: #d2d2d2;
+  font-weight: 500;
+}
 
+.lanada-footer-about-copy {
+  max-width: 370px;
+  margin: 20px 0 22px;
+  color: var(--footer-muted);
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.lanada-footer-story-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #777;
+  color: var(--footer-white);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    border-color 180ms ease,
+    gap 180ms ease;
+}
+
+.lanada-footer-story-link:hover {
+  gap: 14px;
+  border-color: #fff;
+}
+
+.lanada-footer-arrow-icon {
+  display: block;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+}
+
+/* Newsletter */
 .lanada-footer-newsletter {
-    max-width: 510px;
-    margin: 48px auto 0;
-    text-align: center;
+  min-width: 0;
+  padding: 28px 29px 25px;
+  border: 1px solid #2b2b2b;
+  background: var(--footer-panel);
 }
 
-.lanada-footer-newsletter h3 {
-    margin: 0 0 10px;
-    color: #ffffff;
-    font-size: 23px;
-    font-weight: 800;
-    letter-spacing: 2px;
+.lanada-footer-newsletter .lanada-footer-eyebrow {
+  margin-bottom: 10px;
 }
 
-.lanada-footer-newsletter > p {
-    max-width: 400px;
-    margin: 0 auto 23px;
-    color: #929292;
-    font-size: 12px;
-    line-height: 1.8;
+.lanada-footer-newsletter-title {
+  margin: 0;
+  color: var(--footer-white);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 35px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
 }
 
-/* EMAIL FORM */
+.lanada-footer-newsletter-copy {
+  max-width: 390px;
+  margin: 12px 0 20px;
+  color: var(--footer-muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
 
 .lanada-footer-email-form {
-    width: 100%;
-    min-height: 57px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 7px 6px 17px;
-
-    border: 1px solid #454545;
-    border-radius: 4px;
-    background: #111111;
-
-    transition:
-        border-color 0.25s ease,
-        background 0.25s ease;
-}
-
-.lanada-footer-email-form:focus-within {
-    border-color: #ffffff;
-    background: #151515;
+  width: 100%;
 }
 
 .lanada-footer-email-input {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  border-bottom: 1px solid #666;
+  transition: border-color 180ms ease;
 }
 
-.lanada-footer-email-input svg {
-    width: 19px;
-    height: 19px;
-    flex-shrink: 0;
-    fill: none;
-    stroke: #aaaaaa;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.lanada-footer-email-input:focus-within {
+  border-color: #fff;
+}
+
+.lanada-footer-envelope-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  color: #929292;
 }
 
 .lanada-footer-email-input input {
-    width: 100%;
-    min-width: 0;
-    height: 42px;
-    padding: 0;
-    border: none;
-    outline: none;
-    background: transparent;
-    color: #ffffff;
-    font-family: inherit;
-    font-size: 12px;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--footer-white);
+  font-size: 11px;
 }
 
 .lanada-footer-email-input input::placeholder {
-    color: #777777;
-    opacity: 1;
+  color: #888;
+  opacity: 1;
 }
 
 .lanada-footer-email-input input:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
-/* CONTINUE BUTTON */
-
 .lanada-footer-email-submit {
-    width: 43px;
-    height: 43px;
-    flex-shrink: 0;
-
-    display: grid;
-    place-items: center;
-
-    border: none;
-    border-radius: 3px;
-    background: #ffffff;
-    color: #050505;
-
-    cursor: pointer;
-
-    transition:
-        background 0.25s ease,
-        color 0.25s ease,
-        opacity 0.25s ease;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 4px;
+  padding: 0;
+  border: 1px solid #fff;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
 }
 
 .lanada-footer-email-submit:hover:not(:disabled) {
-    background: #cccccc;
+  border-color: #fff;
+  background: transparent;
+  color: #fff;
 }
 
 .lanada-footer-email-submit:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
-.lanada-footer-email-submit svg {
-    width: 20px;
-    height: 20px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.lanada-footer-email-submit .lanada-footer-arrow-icon {
+  width: 18px;
+  height: 18px;
 }
-
-/* LOADING SPINNER */
-
-.lanada-footer-spinner {
-    width: 17px;
-    height: 17px;
-    border: 2px solid rgba(0, 0, 0, 0.2);
-    border-top-color: #050505;
-    border-radius: 50%;
-    animation: lanada-footer-spin 0.7s linear infinite;
-}
-
-@keyframes lanada-footer-spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-/* STATUS MESSAGE */
 
 .lanada-footer-message {
-    margin: 13px 0 0;
-    font-size: 11px;
-    line-height: 1.7;
+  margin: 12px 0 0;
+  font-size: 10px;
+  line-height: 1.65;
 }
 
 .lanada-footer-message.success {
-    color: #ffffff;
+  color: #fff;
 }
 
 .lanada-footer-message.error {
-    color: #ff8585;
+  color: #d1d1d1;
 }
 
 .lanada-footer-message.info {
-    color: #cccccc;
+  color: #bcbcbc;
 }
 
-.lanada-footer-note {
-    display: block;
-    margin-top: 13px;
-    color: #707070;
-    font-size: 8px;
-    font-weight: 700;
-    letter-spacing: 2px;
+.lanada-footer-newsletter-note {
+  margin: 13px 0 0;
+  color: var(--footer-dim);
+  font-size: 9px;
+  line-height: 1.6;
 }
 
-/* =========================================
-   NAVIGATION
-========================================= */
+/* Footer navigation and contact */
+.lanada-footer-directory {
+  display: grid;
+  grid-template-columns:
+    minmax(150px, 0.75fr)
+    minmax(280px, 1.4fr)
+    minmax(200px, 0.9fr);
+  gap: clamp(30px, 5vw, 78px);
+  align-items: start;
+  padding: 39px 0 40px;
+  border-bottom: 1px solid var(--footer-line);
+}
+
+.lanada-footer-directory-intro {
+  min-width: 0;
+}
+
+.lanada-footer-directory-intro .lanada-footer-eyebrow {
+  margin-bottom: 10px;
+}
+
+.lanada-footer-directory-title {
+  margin: 0;
+  color: var(--footer-white);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 27px;
+  font-weight: 500;
+  line-height: 1.1;
+}
 
 .lanada-footer-navigation {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 13px 34px;
-    margin-top: 47px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
 }
 
-.lanada-footer-navigation a {
-    color: #aaaaaa;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1.4px;
-    text-decoration: none;
-    transition: color 0.2s ease;
+.lanada-footer-nav-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
 }
 
-.lanada-footer-navigation a:hover {
-    color: #ffffff;
+.lanada-footer-nav-group h3 {
+  margin: 0 0 3px;
+  color: var(--footer-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.17em;
 }
 
-/* =========================================
-   CONTACT EMAIL
-========================================= */
+.lanada-footer-nav-group a {
+  color: #d1d1d1;
+  font-size: 11px;
+  line-height: 1.5;
+  text-decoration: none;
+  transition:
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.lanada-footer-nav-group a:hover {
+  transform: translateX(3px);
+  color: #fff;
+}
 
 .lanada-footer-contact {
-    width: fit-content;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-
-    margin: 27px auto 0;
-    padding: 10px 17px;
-
-    border: 1px solid #444444;
-    border-radius: 30px;
-
-    color: #dddddd;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-decoration: none;
-
-    transition:
-        background 0.25s ease,
-        color 0.25s ease,
-        border-color 0.25s ease;
+  min-width: 0;
 }
 
-.lanada-footer-contact:hover {
-    background: #ffffff;
-    border-color: #ffffff;
-    color: #050505;
+.lanada-footer-contact .lanada-footer-eyebrow {
+  margin-bottom: 10px;
 }
 
-.lanada-footer-contact svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.lanada-footer-contact-copy {
+  margin: 0 0 12px;
+  color: var(--footer-muted);
+  font-size: 11px;
+  line-height: 1.6;
 }
 
-/* =========================================
-   COPYRIGHT
-========================================= */
+.lanada-footer-contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.6;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
 
+.lanada-footer-contact-link span {
+  border-bottom: 1px solid #6f6f6f;
+  transition: border-color 160ms ease;
+}
+
+.lanada-footer-contact-link:hover span {
+  border-color: #fff;
+}
+
+.lanada-footer-contact-link .lanada-footer-arrow-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Copyright row */
 .lanada-footer-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin-top: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  min-height: 65px;
 }
 
-.lanada-footer-bottom p {
-    margin: 0;
-    color: #707070;
+.lanada-footer-copyright,
+.lanada-footer-bottom-note {
+  margin: 0;
+  color: var(--footer-muted);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  line-height: 1.6;
+}
+
+.lanada-footer-bottom-note {
+  text-align: center;
+}
+
+.lanada-footer-back-to-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 0 8px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--footer-white);
+  cursor: pointer;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  transition: color 160ms ease;
+}
+
+.lanada-footer-back-to-top:hover {
+  color: #b8b8b8;
+}
+
+.lanada-footer-back-to-top .lanada-footer-arrow-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.lanada-footer-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+  border: 0;
+}
+
+/* Keyboard accessibility */
+.lanada-footer a:focus-visible,
+.lanada-footer button:focus-visible,
+.lanada-footer input:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+/* Tablet */
+@media (max-width: 1000px) {
+  .lanada-footer-container {
+    width: calc(100% - 64px);
+  }
+
+  .lanada-footer-main {
+    grid-template-columns: minmax(170px, 0.8fr) minmax(0, 1.2fr);
+    gap: 44px;
+  }
+
+  .lanada-footer-newsletter {
+    grid-column: 1 / -1;
+    max-width: 720px;
+  }
+
+  .lanada-footer-directory {
+    grid-template-columns: minmax(150px, 0.75fr) minmax(0, 1.4fr);
+    row-gap: 34px;
+  }
+
+  .lanada-footer-contact {
+    grid-column: 2;
+  }
+}
+
+/* Mobile */
+@media (max-width: 680px) {
+  .lanada-footer-container {
+    width: calc(100% - 40px);
+  }
+
+  .lanada-footer-overline {
+    min-height: 60px;
+  }
+
+  .lanada-footer-overline-left {
+    gap: 11px;
+  }
+
+  .lanada-footer-overline-title {
     font-size: 8px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
+    letter-spacing: 0.12em;
+  }
+
+  .lanada-footer-overline-note {
+    display: none;
+  }
+
+  .lanada-footer-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 42px;
+    padding: 43px 0;
+  }
+
+  .lanada-footer-newsletter {
+    grid-column: auto;
+    max-width: none;
+    padding: 25px 22px 22px;
+  }
+
+  .lanada-footer-about-title {
+    font-size: clamp(42px, 11vw, 54px);
+  }
+
+  .lanada-footer-directory {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+    padding: 32px 0;
+  }
+
+  .lanada-footer-contact {
+    grid-column: auto;
+  }
+
+  .lanada-footer-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 13px;
+    padding: 19px 0 22px;
+  }
+
+  .lanada-footer-bottom-note {
+    text-align: left;
+  }
+
+  .lanada-footer-back-to-top {
+    padding-left: 0;
+  }
 }
 
-/* =========================================
-   TABLET & MOBILE
-========================================= */
+@media (max-width: 380px) {
+  .lanada-footer-container {
+    width: calc(100% - 32px);
+  }
 
-@media (max-width: 600px) {
-    .lanada-footer {
-        padding: 48px 20px 22px;
-    }
+  .lanada-footer-overline-brand {
+    font-size: 16px;
+  }
 
-    .lanada-footer-logo {
-        width: 105px;
-        height: 65px;
-    }
+  .lanada-footer-overline-divider {
+    width: 18px;
+  }
 
-    .lanada-footer-logo-text {
-        font-size: 32px;
-        letter-spacing: 5px;
-    }
+  .lanada-footer-overline-title {
+    font-size: 7px;
+  }
 
-    .lanada-footer-tagline {
-        font-size: 8px;
-        letter-spacing: 2px;
-    }
+  .lanada-footer-navigation {
+    gap: 18px;
+  }
 
-    .lanada-footer-about {
-        margin-top: 39px;
-    }
-
-    .lanada-footer-about h2 {
-        font-size: 12px;
-    }
-
-    .lanada-footer-about p {
-        font-size: 11px;
-        line-height: 1.9;
-    }
-
-    .lanada-footer-newsletter {
-        margin-top: 37px;
-    }
-
-    .lanada-footer-newsletter h3 {
-        font-size: 20px;
-    }
-
-    .lanada-footer-newsletter > p {
-        font-size: 11px;
-    }
-
-    .lanada-footer-email-form {
-        min-height: 53px;
-        padding-left: 12px;
-    }
-
-    .lanada-footer-email-input input {
-        font-size: 11px;
-    }
-
-    .lanada-footer-navigation {
-        gap: 17px 21px;
-        margin-top: 36px;
-    }
-
-    .lanada-footer-navigation a {
-        font-size: 8px;
-        letter-spacing: 1px;
-    }
-
-    .lanada-footer-bottom {
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 11px;
-        margin-top: 36px;
-        text-align: center;
-    }
-
-    .lanada-footer-bottom p {
-        font-size: 7px;
-        letter-spacing: 1px;
-    }
+  .lanada-footer-newsletter {
+    padding-right: 17px;
+    padding-left: 17px;
+  }
 }
-
-/* SMALL MOBILE */
-
-@media (max-width: 360px) {
-    .lanada-footer {
-        padding-right: 15px;
-        padding-left: 15px;
-    }
-
-    .lanada-footer-newsletter h3 {
-        font-size: 18px;
-    }
-
-    .lanada-footer-navigation {
-        column-gap: 15px;
-    }
-
-    .lanada-footer-navigation a {
-        font-size: 7px;
-    }
-}
-
-/* ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
-    .lanada-footer *,
-    .lanada-footer *::before,
-    .lanada-footer *::after {
-        transition: none !important;
-        animation: none !important;
-    }
-}
-
-
-/* =========================================
-   ABOUT PAGE LINK
-========================================= */
-
-.lanada-footer-about-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    margin-top: 16px;
-
-    color: #ffffff;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-decoration: none;
-
-    transition:
-        opacity 0.2s ease,
-        gap 0.2s ease;
-}
-
-.lanada-footer-about-link:hover {
-    opacity: 0.65;
-    gap: 12px;
-}
-
-.lanada-footer-about-link span {
-    font-size: 15px;
+  .lanada-footer *,
+  .lanada-footer *::before,
+  .lanada-footer *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

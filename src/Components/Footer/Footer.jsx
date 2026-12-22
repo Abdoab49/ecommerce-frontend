@@ -1,303 +1,370 @@
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import "./Footer.css";
 
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import './Footer.css';
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function ArrowIcon({ direction = "right" }) {
+  return (
+    <svg
+      className="lanada-footer-arrow-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {direction === "up" ? (
+        <>
+          <path d="M12 19V5" />
+          <path d="m6 11 6-6 6 6" />
+        </>
+      ) : direction === "diagonal" ? (
+        <>
+          <path d="M7 17 17 7" />
+          <path d="M7 7h10v10" />
+        </>
+      ) : (
+        <>
+          <path d="M5 12h14" />
+          <path d="m13 6 6 6-6 6" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function EnvelopeIcon() {
+  return (
+    <svg
+      className="lanada-footer-envelope-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect x="3" y="5" width="18" height="14" rx="1.5" />
+      <path d="m4 7 8 6 8-6" />
+    </svg>
+  );
+}
 
 const Footer = ({
-    logoSrc = '/logo192.png',
-    contactEmail = '',
-    onNewsletterSubmit,
+  logoSrc = "/logo192.png",
+  contactEmail = "",
+  onNewsletterSubmit,
 }) => {
-    const [email, setEmail] = useState('');
-    const [message, setMessage] = useState('');
-    const [messageType, setMessageType] = useState('');
-    const [loading, setLoading] = useState(false);
-    const [logoError, setLogoError] = useState(false);
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [logoError, setLogoError] = useState(false);
 
-    const year = new Date().getFullYear();
+  const year = new Date().getFullYear();
 
-    // NEWSLETTER SUBMISSION
-    const handleNewsletter = async (event) => {
-        event.preventDefault();
+  const handleNewsletter = async (event) => {
+    event.preventDefault();
 
-        const cleanEmail = email.trim().toLowerCase();
+    const cleanEmail = email.trim().toLowerCase();
 
-        // Email validation
-        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!cleanEmail || !emailPattern.test(cleanEmail)) {
+      setMessageType("error");
+      setMessage("Please enter a valid email address.");
+      return;
+    }
 
-        if (!cleanEmail || !emailPattern.test(cleanEmail)) {
-            setMessageType('error');
-            setMessage('Please enter a valid email address.');
-            return;
-        }
+    if (loading) {
+      return;
+    }
 
-        if (loading) return;
+    try {
+      setLoading(true);
+      setMessage("");
+      setMessageType("");
 
-        try {
-            setLoading(true);
-            setMessage('');
-            setMessageType('');
+      if (typeof onNewsletterSubmit === "function") {
+        await onNewsletterSubmit(cleanEmail);
 
-            // Submit through backend callback
-            if (typeof onNewsletterSubmit === 'function') {
-                await onNewsletterSubmit(cleanEmail);
+        setMessageType("success");
+        setMessage("Thank you! You have successfully joined LANADA.");
+        setEmail("");
+        return;
+      }
 
-                setMessageType('success');
-                setMessage(
-                    'Thank you! You have successfully joined LANADA.'
-                );
+      if (contactEmail) {
+        const subject = encodeURIComponent("LANADA Newsletter Subscription");
 
-                setEmail('');
-                return;
-            }
-
-            // Open email application
-            if (contactEmail) {
-                const subject = encodeURIComponent(
-                    'LANADA Newsletter Subscription'
-                );
-
-                const body = encodeURIComponent(
-                    `Hello LANADA,
+        const body = encodeURIComponent(
+          `Hello LANADA,
 
 Please add this email to your newsletter:
 
 ${cleanEmail}
 
 Thank you.`
-                );
+        );
 
-                const mailtoUrl =
-                    `mailto:${contactEmail}?subject=${subject}&body=${body}`;
+        window.location.href =
+          `mailto:${contactEmail}?subject=${subject}&body=${body}`;
 
-                window.location.href = mailtoUrl;
+        setMessageType("info");
+        setMessage(
+          "Your email application is opening. Send the message to complete your request."
+        );
 
-                setMessageType('info');
-                setMessage(
-                    'Your email application is opening. Send the message to complete your request.'
-                );
+        return;
+      }
 
-                return;
-            }
+      setMessageType("error");
+      setMessage(
+        "Newsletter service is not connected yet. Please try again later."
+      );
+    } catch (error) {
+      console.error("Newsletter submission error:", error);
 
-            setMessageType('error');
-            setMessage(
-                'Newsletter service is not connected yet. Please try again later.'
-            );
+      setMessageType("error");
+      setMessage(
+        error instanceof Error && error.message
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
-        } catch (error) {
-            console.error('Newsletter submission error:', error);
+  const handleBackToTop = () => {
+    if (typeof window !== "undefined") {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+    }
+  };
 
-            setMessageType('error');
-            setMessage(
-                error?.message || 'Something went wrong. Please try again.'
-            );
+  return (
+    <footer className="lanada-footer">
+      <div className="lanada-footer-container">
+        <div className="lanada-footer-overline">
+          <div className="lanada-footer-overline-left">
+            <span className="lanada-footer-overline-brand">LANADA</span>
+            <span className="lanada-footer-overline-divider" aria-hidden="true" />
+            <span className="lanada-footer-overline-title">
+              THE ART OF EVERYDAY STYLE
+            </span>
+          </div>
 
-        } finally {
-            setLoading(false);
-        }
-    };
+          <span className="lanada-footer-overline-note">
+            CONSIDERED. TIMELESS. YOURS.
+          </span>
+        </div>
 
-    return (
-        <footer className="lanada-footer">
+        <div className="lanada-footer-main">
+          <section className="lanada-footer-brand-area" aria-label="LANADA">
+            <Link
+              to="/"
+              className="lanada-footer-logo-frame"
+              aria-label="LANADA home"
+            >
+              {!logoError && logoSrc ? (
+                <img
+                  src={logoSrc}
+                  alt="LANADA logo"
+                  className="lanada-footer-logo"
+                  onError={() => setLogoError(true)}
+                />
+              ) : (
+                <span className="lanada-footer-logo-text">LANADA</span>
+              )}
+            </Link>
 
-            <div className="lanada-footer-container">
+            <p className="lanada-footer-tagline">
+              THE ART OF
+              <br />
+              EVERYDAY STYLE.
+            </p>
 
-                {/* LOGO */}
+            <p className="lanada-footer-brand-note">
+              Thoughtfully chosen pieces for the way you live.
+            </p>
+          </section>
 
-                <div className="lanada-footer-logo-area">
+          <section className="lanada-footer-about">
+            <p className="lanada-footer-eyebrow">OUR POINT OF VIEW</p>
 
-                    {!logoError && logoSrc ? (
-                        <img
-                            src={logoSrc}
-                            alt="LANADA logo"
-                            className="lanada-footer-logo"
-                            onError={() => setLogoError(true)}
-                        />
-                    ) : (
-                        <span className="lanada-footer-logo-text">
-                            LANADA<span>.</span>
-                        </span>
-                    )}
+            <h2 className="lanada-footer-about-title">
+              Everyday style,
+              <br />
+              <em>with intention.</em>
+            </h2>
 
-                    <p className="lanada-footer-tagline">
-                        THE ART OF EVERYDAY STYLE.
-                    </p>
+            <p className="lanada-footer-about-copy">
+              LANADA brings together considered pieces for an effortless,
+              personal wardrobe. Timeless in spirit, made to move with you.
+            </p>
 
-                </div>
+            <Link to="/about" className="lanada-footer-story-link">
+              <span>Discover our story</span>
+              <ArrowIcon direction="diagonal" />
+            </Link>
+          </section>
 
-                {/* ABOUT */}
+          <section className="lanada-footer-newsletter">
+            <p className="lanada-footer-eyebrow">THE LANADA LETTER</p>
 
-                <section className="lanada-footer-about">
-                    <h2>ABOUT LANADA</h2>
+            <h2 className="lanada-footer-newsletter-title">
+              A note from LANADA.
+            </h2>
 
-                    <p>
-                        LANADA is more than a fashion destination.
-                        It is a reflection of individuality, confidence
-                        and personal expression. We believe great style
-                        is timeless, effortless and uniquely yours.
-                        Discover a collection made for the way you live.
-                    </p>
+            <p className="lanada-footer-newsletter-copy">
+              New arrivals, considered edits and occasional updates — delivered
+              thoughtfully.
+            </p>
 
-                    <Link
-                        to="/about"
-                        className="lanada-footer-about-link"
-                    >
-                        DISCOVER OUR STORY
-                        <span aria-hidden="true"> →</span>
-                    </Link>
-                </section>
+            <form
+              className="lanada-footer-email-form"
+              onSubmit={handleNewsletter}
+              noValidate
+              aria-busy={loading}
+            >
+              <label
+                className="lanada-footer-sr-only"
+                htmlFor="lanada-footer-email"
+              >
+                Your email address
+              </label>
 
-                {/* NEWSLETTER */}
+              <div className="lanada-footer-email-input">
+                <EnvelopeIcon />
 
-                <section className="lanada-footer-newsletter">
+                <input
+                  id="lanada-footer-email"
+                  type="email"
+                  name="newsletterEmail"
+                  placeholder="Your email address"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    setMessage("");
+                    setMessageType("");
+                  }}
+                  disabled={loading}
+                  aria-describedby={
+                    message ? "lanada-footer-message" : undefined
+                  }
+                  required
+                />
 
-                    <h3>STAY IN TOUCH.</h3>
-
-                    <p>
-                        Receive the latest collections, new arrivals
-                        and exclusive updates directly in your inbox.
-                    </p>
-
-                    <form
-                        className="lanada-footer-email-form"
-                        onSubmit={handleNewsletter}
-                        noValidate
-                    >
-
-                        <div className="lanada-footer-email-input">
-
-                            <svg
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                            >
-                                <rect
-                                    x="3"
-                                    y="5"
-                                    width="18"
-                                    height="14"
-                                    rx="2"
-                                />
-
-                                <path d="m4 7 8 6 8-6" />
-                            </svg>
-
-                            <input
-                                type="email"
-                                name="newsletterEmail"
-                                placeholder="Enter your email address"
-                                aria-label="Enter your email address"
-                                autoComplete="email"
-                                value={email}
-                                onChange={(event) => {
-                                    setEmail(event.target.value);
-                                    setMessage('');
-                                    setMessageType('');
-                                }}
-                                required
-                                disabled={loading}
-                            />
-
-                        </div>
-
-                        <button
-                            type="submit"
-                            className="lanada-footer-email-submit"
-                            disabled={loading}
-                            aria-label="Subscribe"
-                        >
-                            {loading ? (
-                                <span className="lanada-footer-spinner"></span>
-                            ) : (
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M5 12h14" />
-                                    <path d="m13 5 7 7-7 7" />
-                                </svg>
-                            )}
-                        </button>
-
-                    </form>
-
-                    {message && (
-                        <p
-                            className={`lanada-footer-message ${messageType}`}
-                            role="status"
-                            aria-live="polite"
-                        >
-                            {message}
-                        </p>
-                    )}
-
-                    <span className="lanada-footer-note">
-                        NO SPAM. JUST WHAT YOU LOVE.
-                    </span>
-
-                </section>
-
-                {/* FOOTER NAVIGATION */}
-
-                <nav
-                    className="lanada-footer-navigation"
-                    aria-label="Footer navigation"
+                <button
+                  type="submit"
+                  className="lanada-footer-email-submit"
+                  disabled={loading}
+                  aria-label={
+                    loading ? "Submitting newsletter" : "Subscribe to newsletter"
+                  }
                 >
-                    <Link to="/shop">SHOP</Link>
+                  {loading ? (
+                    <span
+                      className="lanada-footer-spinner"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <ArrowIcon />
+                  )}
+                </button>
+              </div>
+            </form>
 
-                    <Link to="/about">ABOUT</Link>
+            {message && (
+              <p
+                id="lanada-footer-message"
+                className={`lanada-footer-message ${messageType}`}
+                role="status"
+                aria-live="polite"
+              >
+                {message}
+              </p>
+            )}
 
-                    <Link to="/orders">MY ORDERS</Link>
+            <p className="lanada-footer-newsletter-note">
+              Only the occasional note. Unsubscribe whenever you wish.
+            </p>
+          </section>
+        </div>
 
-                    <Link to="/privacy">PRIVACY POLICY</Link>
+        <div className="lanada-footer-directory">
+          <div className="lanada-footer-directory-intro">
+            <p className="lanada-footer-eyebrow">THE DIRECTORY</p>
+            <p className="lanada-footer-directory-title">Find your way.</p>
+          </div>
 
-                    <Link to="/terms">TERMS & CONDITIONS</Link>
-                </nav>
+          <nav
+            className="lanada-footer-navigation"
+            aria-label="Footer navigation"
+          >
+            <div className="lanada-footer-nav-group">
+              <h3>EXPLORE</h3>
 
-                {/* CONTACT */}
-
-                {contactEmail && (
-                    <a
-                        className="lanada-footer-contact"
-                        href={`mailto:${contactEmail}`}
-                    >
-                        <svg
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
-                        >
-                            <rect
-                                x="3"
-                                y="5"
-                                width="18"
-                                height="14"
-                                rx="2"
-                            />
-
-                            <path d="m4 7 8 6 8-6" />
-                        </svg>
-
-                        CONTACT LANADA
-                    </a>
-                )}
-
-                {/* COPYRIGHT */}
-
-                <div className="lanada-footer-bottom">
-
-                    <p>
-                        © {year} LANADA. ALL RIGHTS RESERVED.
-                    </p>
-
-                    <p>
-                        MADE FOR YOUR STYLE.
-                    </p>
-
-                </div>
-
+              <Link to="/shop">Shop</Link>
+              <Link to="/about">About LANADA</Link>
+              <Link to="/orders">My orders</Link>
             </div>
 
-        </footer>
-    );
+            <div className="lanada-footer-nav-group">
+              <h3>INFORMATION</h3>
+
+              <Link to="/privacy">Privacy policy</Link>
+              <Link to="/terms">Terms &amp; conditions</Link>
+            </div>
+          </nav>
+
+          {contactEmail && (
+            <div className="lanada-footer-contact">
+              <p className="lanada-footer-eyebrow">GET IN TOUCH</p>
+
+              <p className="lanada-footer-contact-copy">
+                For questions or assistance
+              </p>
+
+              <a
+                className="lanada-footer-contact-link"
+                href={`mailto:${contactEmail}`}
+                aria-label={`Email LANADA at ${contactEmail}`}
+              >
+                <span>{contactEmail}</span>
+                <ArrowIcon direction="diagonal" />
+              </a>
+            </div>
+          )}
+        </div>
+
+        <div className="lanada-footer-bottom">
+          <p className="lanada-footer-copyright">
+            © {year} LANADA. ALL RIGHTS RESERVED.
+          </p>
+
+          <p className="lanada-footer-bottom-note">MADE FOR YOUR STYLE.</p>
+
+          <button
+            type="button"
+            className="lanada-footer-back-to-top"
+            onClick={handleBackToTop}
+          >
+            <span>BACK TO TOP</span>
+            <ArrowIcon direction="up" />
+          </button>
+        </div>
+      </div>
+    </footer>
+  );
 };
 
 export default Footer;
