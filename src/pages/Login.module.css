@@ -417,3 +417,62 @@
     animation: none;
   }
 }
+
+/* Black and white theme */
+
+.page {
+  --bg: #0a0a0a;
+  --ink: #0a0a0a;
+  --tag: #ffffff;
+  --grey: #666666;
+}
+
+.topbar,
+.intro {
+  color: #ffffff;
+}
+
+.topbar a:focus-visible {
+  outline-color: #ffffff;
+}
+
+.intro p {
+  color: #c9c9c9;
+}
+
+/* White string on the background, black where it crosses the tag */
+
+.string {
+  background: linear-gradient(
+    to top,
+    #0a0a0a 0 40px,
+    #ffffff 40px 100%
+  );
+}
+
+.eyelet {
+  border-color: #bdbdbd;
+}
+
+.hanger {
+  filter: none;
+}
+
+/* Form */
+
+.field:focus-within {
+  background: #f0f0f0;
+}
+
+.field input::placeholder {
+  color: #767676;
+}
+
+.submit:hover:not(:disabled) {
+  color: #0a0a0a;
+  background: #ffffff;
+}
+
+.google:hover:not(:disabled) {
+  background: #f0f0f0;
+}
