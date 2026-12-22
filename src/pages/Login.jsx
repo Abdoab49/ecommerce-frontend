@@ -195,21 +195,12 @@ const Login = () => {
       <header className={styles.topbar}>
         <Link to="/" className={styles.logo} aria-label="LANADA Home">
           <img src="/logo512.png" alt="" />
-          <span>LANADA</span>
         </Link>
         <Link to="/" className={styles.back}>Back to shop</Link>
       </header>
 
       <div className={styles.stage}>
         <section className={styles.intro}>
-          <h1>
-            {isSignup ? <>Make it<br />yours.</> : <>Good to<br />see you.</>}
-          </h1>
-          <p>
-            {isSignup
-              ? 'Create your LANADA account and keep every order in one place.'
-              : 'Sign in to follow your orders and pick up where you left off.'}
-          </p>
         </section>
 
         <div className={styles.hanger} key={isSignup ? 'signup' : 'login'}>
