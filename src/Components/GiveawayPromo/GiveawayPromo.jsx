@@ -1,28 +1,126 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./GiveawayPromo.css";
 
+// =========================================
+// CONFIG — mtab9a m3a backend l7ali
+// =========================================
+const API = "https://backend-3lyx.onrender.com/api";
+
 const REWARD_KEY = "lanada_giveaway_reward";
+const USER_KEY = "lanada_user_id";
+const PENDING_PROMO_KEY = "lanada_pending_promo";
+
+const GIVEAWAY_PREFIX = "LANADA-";
+const DEFAULT_DISCOUNT = 20;
+const VERIFY_TIMEOUT = 8000;
+const UPDATE_EVENT = "lanada-giveaway-updated";
+
 const getDismissKey = (code) => `lanada_giveaway_dismissed_${code}`;
+
+// =========================================
+// STORAGE HELPERS
+// =========================================
+function getUserId() {
+  try {
+    return localStorage.getItem(USER_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function normalizeCode(value) {
+  return String(value || "").trim().toUpperCase();
+}
+
+/**
+ * 3eyyet liha f Login mor Google login.
+ * Backend kayrje3: { userId, giveaway: { code, discountPercent, expiresAt, status } }
+ */
+export function storeGiveawayReward(loginResult) {
+  try {
+    const giveaway = loginResult?.giveaway;
+    const code = normalizeCode(giveaway?.code);
+
+    if (
+      code.startsWith(GIVEAWAY_PREFIX) &&
+      String(giveaway?.status || "available").toLowerCase() === "available"
+    ) {
+      localStorage.setItem(
+        REWARD_KEY,
+        JSON.stringify({
+          code,
+          discountPercent:
+            Number(giveaway.discountPercent) || DEFAULT_DISCOUNT,
+          expiresAt: giveaway.expiresAt || null,
+          status: "available",
+          userId: loginResult?.userId || "",
+        })
+      );
+    } else {
+      // Backend ma rj3ch reward (redeemed / expired / machi Gmail)
+      localStorage.removeItem(REWARD_KEY);
+    }
+  } catch (error) {
+    console.error("Giveaway save error:", error);
+  }
+
+  window.dispatchEvent(new Event(UPDATE_EVENT));
+}
+
+function clearStoredReward(code) {
+  try {
+    localStorage.removeItem(REWARD_KEY);
+
+    if (normalizeCode(localStorage.getItem(PENDING_PROMO_KEY)) === code) {
+      localStorage.removeItem(PENDING_PROMO_KEY);
+    }
+  } catch {
+    // ignore
+  }
+}
 
 function readReward() {
   try {
     const raw = localStorage.getItem(REWARD_KEY);
     if (!raw) return null;
+
     let data;
-    try { data = JSON.parse(raw); } catch { data = { code: raw }; }
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      data = { code: raw };
+    }
+
     const reward = data?.reward || data?.giveaway || data;
-    const code = reward?.code || reward?.promoCode;
-    if (!code || !String(code).startsWith("LANADA-")) return null;
+    const code = normalizeCode(reward?.code || reward?.promoCode);
+
+    if (!code.startsWith(GIVEAWAY_PREFIX)) return null;
+
     const status = String(reward.status || "available").toLowerCase();
     if (status !== "available") return null;
+
     if (reward.expiresAt) {
       const expiry = new Date(reward.expiresAt);
-      if (Number.isNaN(expiry.getTime()) || expiry <= new Date()) return null;
+      if (Number.isNaN(expiry.getTime()) || expiry <= new Date()) {
+        clearStoredReward(code);
+        return null;
+      }
     }
+
+    // Code khasso compte mconnecté, w ykoun dyal nfs compte
+    const currentUserId = getUserId();
+    const ownerId = reward.userId || data?.userId || "";
+
+    if (!currentUserId) return null;
+    if (ownerId && ownerId !== currentUserId) return null;
+
     return {
       ...reward,
       code,
-      discountPercent: Number(reward.discountPercent || reward.discount || 20),
+      expiresAt: reward.expiresAt || null,
+      discountPercent:
+        Number(reward.discountPercent || reward.discount) ||
+        DEFAULT_DISCOUNT,
     };
   } catch (e) {
     console.error("Giveaway loading error:", e);
@@ -30,15 +128,67 @@ function readReward() {
   }
 }
 
+// =========================================
+// SERVER CHECK — /api/giveaway/check-code (kayn deja)
+// =========================================
+async function verifyReward(code, userId, signal) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), VERIFY_TIMEOUT);
+  const onParentAbort = () => controller.abort();
+
+  signal?.addEventListener("abort", onParentAbort);
+
+  try {
+    const response = await fetch(`${API}/giveaway/check-code`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ code, userId }),
+      signal: controller.signal,
+    });
+
+    const data = await response.json().catch(() => null);
+
+    if (response.ok && data?.valid === true) {
+      return {
+        status: "valid",
+        discountPercent: Number(data.discountPercent) || null,
+      };
+    }
+
+    // Server jawb b wodou7: redeemed / expired / machi dyal had compte
+    if (response.ok && data?.valid === false) {
+      return { status: "invalid" };
+    }
+
+    return { status: "unknown" };
+  } catch {
+    // Render kay3ess wla connexion t9at3at: ma nmes7ouch reward
+    return { status: "unknown" };
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", onParentAbort);
+  }
+}
+
 function formatExpiry(v) {
   if (!v) return "30 days from issue date";
   const d = new Date(v);
   if (Number.isNaN(d.getTime())) return "Limited time offer";
-  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
+  return d.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
 }
 
 const pad = (n) => String(n).padStart(2, "0");
 
+// =========================================
+// COMPONENT
+// =========================================
 export default function GiveawayPromo() {
   const [reward, setReward] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -46,56 +196,128 @@ export default function GiveawayPromo() {
   const [loading, setLoading] = useState(true);
   const [now, setNow] = useState(Date.now());
 
-  const loadReward = useCallback(() => {
-    const r = readReward();
-    setReward(r);
-    setCopied(false);
-    if (r) {
-      const dismissed = localStorage.getItem(getDismissKey(r.code));
-      setIsOpen(!dismissed);
-    } else {
-      setIsOpen(false);
-    }
+  const requestRef = useRef(0);
+  const abortRef = useRef(null);
+
+  const hideReward = useCallback(() => {
+    setReward(null);
+    setIsOpen(false);
     setLoading(false);
   }, []);
 
+  const loadReward = useCallback(async () => {
+    const requestId = ++requestRef.current;
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const localReward = readReward();
+
+    if (!localReward) {
+      hideReward();
+      return;
+    }
+
+    const result = await verifyReward(
+      localReward.code,
+      getUserId(),
+      controller.signal
+    );
+
+    if (requestId !== requestRef.current) return;
+
+    if (result.status === "invalid") {
+      clearStoredReward(localReward.code);
+      hideReward();
+      return;
+    }
+
+    const finalReward =
+      result.status === "valid" && result.discountPercent
+        ? { ...localReward, discountPercent: result.discountPercent }
+        : localReward;
+
+    setReward(finalReward);
+    setCopied(false);
+    setIsOpen(!localStorage.getItem(getDismissKey(finalReward.code)));
+    setLoading(false);
+  }, [hideReward]);
+
+  // Listeners — nfs events li kaysift Cart w Login
   useEffect(() => {
-  loadReward();
+    loadReward();
 
-  const handler = () => loadReward();
+    const onUpdate = () => loadReward();
 
-  const events = [
-    "storage",
-    "lanada-giveaway-updated",
-    "giveawayRewardUpdated",
-    "userChanged",
-  ];
+    const onStorage = (e) => {
+      if (!e.key || e.key === REWARD_KEY || e.key === USER_KEY) {
+        loadReward();
+      }
+    };
 
-  events.forEach((name) => window.addEventListener(name, handler));
+    window.addEventListener("storage", onStorage);
+    window.addEventListener(UPDATE_EVENT, onUpdate);
+    window.addEventListener("giveawayRewardUpdated", onUpdate);
+    window.addEventListener("userChanged", onUpdate);
 
-  return () => {
-    events.forEach((name) => window.removeEventListener(name, handler));
-  };
-}, [loadReward]);
+    return () => {
+      requestRef.current += 1;
+      abortRef.current?.abort();
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener(UPDATE_EVENT, onUpdate);
+      window.removeEventListener("giveawayRewardUpdated", onUpdate);
+      window.removeEventListener("userChanged", onUpdate);
+    };
+  }, [loadReward]);
 
-  // live countdown tick
+  // Live countdown + khbi reward mli ysali
   useEffect(() => {
-    if (!reward?.expiresAt) return;
-    const id = setInterval(() => setNow(Date.now()), 1000);
+    if (!reward?.expiresAt) return undefined;
+
+    const expiry = new Date(reward.expiresAt).getTime();
+
+    const id = setInterval(() => {
+      const current = Date.now();
+
+      if (current >= expiry) {
+        clearStoredReward(reward.code);
+        hideReward();
+        return;
+      }
+
+      setNow(current);
+    }, 1000);
+
     return () => clearInterval(id);
-  }, [reward?.expiresAt]);
+  }, [reward?.expiresAt, reward?.code, hideReward]);
 
   const closePopup = useCallback(() => {
-    if (reward?.code) localStorage.setItem(getDismissKey(reward.code), "true");
+    if (reward?.code) {
+      localStorage.setItem(getDismissKey(reward.code), "true");
+    }
     setIsOpen(false);
   }, [reward]);
 
+  // Code kaytktb wa7do f input dyal Cart
+  const savePendingPromo = useCallback(() => {
+    if (reward?.code) {
+      localStorage.setItem(PENDING_PROMO_KEY, reward.code);
+    }
+  }, [reward]);
+
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) return undefined;
+
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e) => { if (e.key === "Escape") closePopup(); };
+
+    const onKey = (e) => {
+      if (e.key === "Escape") closePopup();
+    };
+
     window.addEventListener("keydown", onKey);
+
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
@@ -104,6 +326,7 @@ export default function GiveawayPromo() {
 
   const copyCode = async () => {
     if (!reward?.code) return;
+
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(reward.code);
@@ -117,15 +340,20 @@ export default function GiveawayPromo() {
         document.execCommand("copy");
         document.body.removeChild(f);
       }
+
+      savePendingPromo();
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   if (loading || !reward) return null;
 
-  // countdown calc
+  // Countdown calc
   let dd = "00", hh = "00", mm = "00", ss = "00", daysLeft = null, pct = 100;
+
   if (reward.expiresAt) {
     const diff = Math.max(0, new Date(reward.expiresAt).getTime() - now);
     daysLeft = Math.ceil(diff / 86400000);
@@ -139,23 +367,36 @@ export default function GiveawayPromo() {
   return (
     <>
       {!isOpen && (
-        <button type="button" className="ln-trigger" onClick={() => setIsOpen(true)} aria-label="Open your reward">
+        <button
+          type="button"
+          className="ln-trigger"
+          onClick={() => setIsOpen(true)}
+          aria-label="Open your reward"
+        >
           <span className="ln-trg-icon">
             <svg viewBox="0 0 24 24" fill="none">
-              <path d="M3 10H21V21H3V10Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/>
-              <path d="M2 6H22V10H2V6Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/>
-              <path d="M12 6V21" stroke="currentColor" strokeWidth="1.8"/>
-              <path d="M12 6H8.5C6.8 6 5.5 5 5.5 3.7C5.5 2.5 6.5 2 7.4 2C9.9 2 12 6 12 6Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/>
-              <path d="M12 6H15.5C17.2 6 18.5 5 18.5 3.7C18.5 2.5 17.5 2 16.6 2C14.1 2 12 6 12 6Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/>
+              <path d="M3 10H21V21H3V10Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+              <path d="M2 6H22V10H2V6Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+              <path d="M12 6V21" stroke="currentColor" strokeWidth="1.8" />
+              <path d="M12 6H8.5C6.8 6 5.5 5 5.5 3.7C5.5 2.5 6.5 2 7.4 2C9.9 2 12 6 12 6Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+              <path d="M12 6H15.5C17.2 6 18.5 5 18.5 3.7C18.5 2.5 17.5 2 16.6 2C14.1 2 12 6 12 6Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
             </svg>
           </span>
-          <span className="ln-trg-txt"><strong>-{reward.discountPercent}% GIFT</strong><small>TAP TO OPEN</small></span>
+          <span className="ln-trg-txt">
+            <strong>-{reward.discountPercent}% GIFT</strong>
+            <small>TAP TO OPEN</small>
+          </span>
           <span className="ln-trg-num">{reward.discountPercent}%</span>
         </button>
       )}
 
       {isOpen && (
-        <div className="ln-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) closePopup(); }}>
+        <div
+          className="ln-overlay"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closePopup();
+          }}
+        >
           <div className="ln-modal" role="dialog" aria-modal="true" aria-labelledby="ln-title">
             <button type="button" className="ln-close" onClick={closePopup} aria-label="Close">×</button>
 
@@ -164,11 +405,17 @@ export default function GiveawayPromo() {
               <div className="ln-left-bg" />
               <div className="ln-left-shade" />
               <div className="ln-left-inner">
-                <div className="ln-left-head"><span>LANADA</span><span className="ln-head-pill">PRIVATE CLUB</span></div>
+                <div className="ln-left-head">
+                  <span>LANADA</span>
+                  <span className="ln-head-pill">PRIVATE CLUB</span>
+                </div>
                 <div className="ln-left-tag">✦ EXCLUSIVE MEMBER REWARD</div>
                 <div className="ln-percent">
                   <span className="ln-percent-num">{reward.discountPercent}</span>
-                  <span className="ln-percent-side"><span className="ln-p">%</span><span className="ln-o">OFF</span></span>
+                  <span className="ln-percent-side">
+                    <span className="ln-p">%</span>
+                    <span className="ln-o">OFF</span>
+                  </span>
                 </div>
                 <p className="ln-slogan">LESS ORDINARY.<br /><em>MORE YOU.</em></p>
                 <div className="ln-perks">
@@ -176,27 +423,48 @@ export default function GiveawayPromo() {
                   <div><i>✓</i><span>NEW<br />DROP</span></div>
                   <div><i>✓</i><span>ONE<br />USE</span></div>
                 </div>
-                <div className="ln-left-foot"><span>SITEWIDE • SINGLE USE</span><span>N° 01</span></div>
+                <div className="ln-left-foot">
+                  <span>SITEWIDE • SINGLE USE</span>
+                  <span>N° 01</span>
+                </div>
               </div>
-              <div className="ln-ticker"><div className="ln-ticker-track"><span>LANADA • PRIVATE REWARD • -{reward.discountPercent}% OFF • MEMBERS ONLY • LANADA • PRIVATE REWARD • -{reward.discountPercent}% OFF •&nbsp;</span><span>LANADA • PRIVATE REWARD • -{reward.discountPercent}% OFF • MEMBERS ONLY • LANADA • PRIVATE REWARD • -{reward.discountPercent}% OFF •&nbsp;</span></div></div>
+              <div className="ln-ticker">
+                <div className="ln-ticker-track">
+                  <span>LANADA • PRIVATE REWARD • -{reward.discountPercent}% OFF • MEMBERS ONLY • LANADA • PRIVATE REWARD • -{reward.discountPercent}% OFF •&nbsp;</span>
+                  <span>LANADA • PRIVATE REWARD • -{reward.discountPercent}% OFF • MEMBERS ONLY • LANADA • PRIVATE REWARD • -{reward.discountPercent}% OFF •&nbsp;</span>
+                </div>
+              </div>
             </div>
 
             {/* RIGHT WHITE */}
             <div className="ln-right">
               <div className="ln-right-inner">
-                <div className="ln-status"><span className="ln-dot" /><b>REWARD ACTIVE</b><span className="ln-status-line" /></div>
+                <div className="ln-status">
+                  <span className="ln-dot" />
+                  <b>REWARD ACTIVE</b>
+                  <span className="ln-status-line" />
+                </div>
+
                 <h2 id="ln-title">Your private<br />gift is <em>ready.</em></h2>
-                <p className="ln-desc">Welcome to <b>LANADA</b>. Enjoy <b>{reward.discountPercent}% OFF</b> your next order with your personal code.</p>
+
+                <p className="ln-desc">
+                  Welcome to <b>LANADA</b>. Enjoy <b>{reward.discountPercent}% OFF</b> your next order with your personal code.
+                </p>
 
                 <div className="ln-label">YOUR PERSONAL CODE</div>
                 <div className="ln-code">
                   <span className="ln-code-txt">{reward.code}</span>
-                  <button type="button" onClick={copyCode} className={copied ? "ln-copy ok" : "ln-copy"}>{copied ? "COPIED ✓" : "COPY"}</button>
+                  <button type="button" onClick={copyCode} className={copied ? "ln-copy ok" : "ln-copy"}>
+                    {copied ? "COPIED ✓" : "COPY"}
+                  </button>
                 </div>
 
                 {reward.expiresAt ? (
                   <div className="ln-timerbox">
-                    <div className="ln-timer-head"><span>EXPIRES IN</span><span>Until {formatExpiry(reward.expiresAt)}</span></div>
+                    <div className="ln-timer-head">
+                      <span>EXPIRES IN</span>
+                      <span>Until {formatExpiry(reward.expiresAt)}</span>
+                    </div>
                     <div className="ln-timer-grid">
                       <div><b>{dd}</b><small>DAYS</small></div>
                       <div><b>{hh}</b><small>HRS</small></div>
@@ -206,7 +474,12 @@ export default function GiveawayPromo() {
                     <div className="ln-progress"><span style={{ width: `${pct}%` }} /></div>
                   </div>
                 ) : (
-                  <div className="ln-timerbox"><div className="ln-timer-head"><span>LIMITED TIME</span><span>{formatExpiry(null)}</span></div></div>
+                  <div className="ln-timerbox">
+                    <div className="ln-timer-head">
+                      <span>LIMITED TIME</span>
+                      <span>{formatExpiry(null)}</span>
+                    </div>
+                  </div>
                 )}
 
                 <div className="ln-steps">
@@ -215,11 +488,21 @@ export default function GiveawayPromo() {
                   <div><strong>03</strong><span>Paste at checkout</span></div>
                 </div>
 
-                <button type="button" className="ln-cta" onClick={closePopup}><span>SHOP WITH -{reward.discountPercent}%</span><span className="ln-cta-ar">→</span></button>
+                <button
+                  type="button"
+                  className="ln-cta"
+                  onClick={() => {
+                    savePendingPromo();
+                    closePopup();
+                  }}
+                >
+                  <span>SHOP WITH -{reward.discountPercent}%</span>
+                  <span className="ln-cta-ar">→</span>
+                </button>
+
                 <div className="ln-micro">SECURE • ONE ACCOUNT • ONE CODE</div>
               </div>
             </div>
-
           </div>
         </div>
       )}
