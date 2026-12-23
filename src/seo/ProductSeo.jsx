@@ -26,8 +26,7 @@ const AVAILABILITY_MAP = {
   soldout: "https://schema.org/OutOfStock",
   preorder: "https://schema.org/PreOrder",
   backorder: "https://schema.org/BackOrder",
-  limitedavailability:
-    "https://schema.org/LimitedAvailability",
+  limitedavailability: "https://schema.org/LimitedAvailability",
   discontinued: "https://schema.org/Discontinued",
 };
 
@@ -100,12 +99,15 @@ function parseNumber(value) {
 
 function getProductPrice(product) {
   const candidates = [
-    product.price,
+    product.sale_price,
+    product.salePrice,
+    product.discounted_price,
+    product.discountedPrice,
     product.new_price,
     product.newPrice,
+    product.current_price,
     product.currentPrice,
-    product.salePrice,
-    product.discountedPrice,
+    product.price,
   ];
 
   for (const candidate of candidates) {
@@ -183,10 +185,7 @@ function resolveProductImage(value) {
   }
 
   // باقي الصور النسبية كنعتابروها جاية من backend
-  return toAbsoluteUrl(
-    cleanValue,
-    PRODUCT_ASSET_BASE_URL
-  );
+  return toAbsoluteUrl(cleanValue, PRODUCT_ASSET_BASE_URL);
 }
 
 function getProductImages(product) {
@@ -313,7 +312,7 @@ function getAvailability(product) {
     }
   }
 
-  // ما كنخمنوش واش المنتج متوفر إلا ما كانتش المعلومة موجودة
+  // Ma kanekhmnouch disponibilité dyal produit ila ma kaynach f data.
   return "";
 }
 
@@ -352,7 +351,7 @@ function buildProductSeo({
 }) {
   if (loading) {
     return {
-      title: `Loading Product | LANADA`,
+      title: "Loading Product | LANADA",
       description: DEFAULT_DESCRIPTION,
       canonical: null,
       image: DEFAULT_IMAGE,
@@ -463,7 +462,7 @@ function buildProductSeo({
 
   let productSchema = null;
 
-  // Product Schema خاصها معلومات صحيحة: الاسم، الثمن والصورة
+  // Product Schema katحتاج ma3loumat s7i7a: smiya, taman w tswira.
   if (
     indexable &&
     name &&
@@ -472,11 +471,13 @@ function buildProductSeo({
     images.length > 0
   ) {
     const sku = firstIdentifier(product.sku);
+
     const gtin = firstIdentifier(
       product.gtin,
       product.ean,
       product.upc
     );
+
     const mpn = firstIdentifier(product.mpn);
     const color = firstText(product.color);
     const material = firstText(product.material);

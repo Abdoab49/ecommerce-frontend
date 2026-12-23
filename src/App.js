@@ -1,231 +1,310 @@
-import React from "react";
-import "./App.css";
+
+import React from 'react';
+import './App.css';
 
 import {
-  BrowserRouter,
-  Routes,
-  Route,
-} from "react-router-dom";
+    BrowserRouter,
+    Routes,
+    Route
+} from 'react-router-dom';
 
-/* GLOBAL COMPONENTS */
-import Navbar from "./Components/Navbar/Navbar";
-import MyOrdersButton from "./Components/MyOrdersButton/MyOrdersButton";
-import BottomNavBar from "./Components/BottomNavBar/BottomNavBar";
-import NotificationBell from "./Components/NotificationBell/NotificationBell";
-import ScrollToTop from "./Components/ScrollToTop/ScrollToTop";
-import GiveawayPromo from "./Components/GiveawayPromo/GiveawayPromo";
-import Footer from "./Components/Footer/Footer";
+/* =========================================
+   GLOBAL COMPONENTS
+========================================= */
 
-/* SEO */
-import SeoManager from "./seo/SeoManager";
+import Navbar from './Components/Navbar/Navbar';
+import MyOrdersButton from './Components/MyOrdersButton/MyOrdersButton';
+import BottomNavBar from './Components/BottomNavBar/BottomNavBar';
+import NotificationBell from './Components/NotificationBell/NotificationBell';
+import ScrollToTop from './Components/ScrollToTop/ScrollToTop';
+import GiveawayPromo from './Components/GiveawayPromo/GiveawayPromo';
+import Footer from './Components/Footer/Footer';
 
-/* MAIN PAGES */
-import Shop from "./pages/Shop";
-import ShopCategory from "./pages/ShopCategory";
-import Product from "./pages/Product";
+/* =========================================
+   MAIN PAGES
+========================================= */
 
-import Cart from "./Components/Cart/Cart";
+import Shop from './pages/Shop';
+import ShopCategory from './pages/ShopCategory';
+import Product from './pages/Product';
 
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
+import Cart from './Components/Cart/Cart';
 
-import Orders from "./pages/Orders";
-import Admin from "./pages/Admin";
-import SizeSelection from "./Components/SizeSelection";
+import Login from './pages/Login';
+import Signup from './pages/Signup';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 
-import Casquette from "./pages/Casquette";
-import Mens from "./pages/Mens";
-import Jackets from "./pages/Jackets";
-import Shoes from "./pages/Shoes";
-import HealthCheck from "./pages/HealthCheck";
+import Orders from './pages/Orders';
+import Admin from './pages/Admin';
+import SizeSelection from './Components/SizeSelection';
 
-/* TRY THE LOOK */
-import TryTheLook from "./pages/TryTheLook";
+import Casquette from './pages/Casquette';
+import Mens from './pages/Mens';
+import Jackets from './pages/Jackets';
+import Shoes from './pages/Shoes';
+import HealthCheck from './pages/HealthCheck';
 
-/* INFORMATION PAGES */
-import About from "./pages/About";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import TermsConditions from "./pages/TermsConditions";
+/* =========================================
+   TRY THE LOOK — RUNWAY
+========================================= */
 
-/* COLLECTION PAGES */
-import Offcut from "./pages/Offcut/Offcut";
-import Night26 from "./pages/Night26/Night26";
+import TryTheLook from './pages/TryTheLook';
 
-/* BANNERS */
-import kid_banner from "./Components/Assets/banner_kids.png";
+/* =========================================
+   LEGAL & INFORMATION PAGES
+========================================= */
 
-/* CONTEXT */
-import ShopContextProvider from "./Context/ShopContext";
+import About from './pages/About';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsConditions from './pages/TermsConditions';
+
+/* =========================================
+   OFF-CUT PAGE
+========================================= */
+
+import Offcut from './pages/Offcut/Offcut';
+
+/* =========================================
+   NIGHT '26 SHELL PAGE
+========================================= */
+
+import Night26 from './pages/Night26/Night26';
+
+/* =========================================
+   BANNERS
+========================================= */
+
+import kid_banner from './Components/Assets/banner_kids.png';
+
+/* =========================================
+   CONTEXT
+========================================= */
+
+import ShopContextProvider from './Context/ShopContext';
+
+/* =========================================
+   APP
+========================================= */
 
 function App() {
-  return (
-    <ShopContextProvider>
-      <BrowserRouter>
-        <ScrollToTop />
+    return (
+        <ShopContextProvider>
 
-        {/* كيتبدلو title, description, canonical وschema حسب الرابط */}
-        <SeoManager />
+            <BrowserRouter>
 
-        <div className="app-background">
-          <div id="stars"></div>
+                <ScrollToTop />
 
-          <div className="app-content">
-            <Navbar />
-            <NotificationBell />
-            <MyOrdersButton />
+                <div className="app-background">
 
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                minHeight: "100vh",
-              }}
-            >
-              <div style={{ flex: 1 }}>
-                <Routes>
-                  <Route
-                    path="/"
-                    element={
-                      <>
-                        <Shop />
-                        <GiveawayPromo />
-                      </>
-                    }
-                  />
+                    <div id="stars"></div>
 
-                  <Route
-                    path="/shop"
-                    element={
-                      <>
-                        <Shop />
-                        <GiveawayPromo />
-                      </>
-                    }
-                  />
+                    <div className="app-content">
 
-                  <Route
-                    path="/try-the-look"
-                    element={<TryTheLook />}
-                  />
+                        {/* GLOBAL COMPONENTS */}
 
-                  <Route
-                    path="/mens"
-                    element={<Mens />}
-                  />
+                        <Navbar />
 
-                  <Route
-                    path="/womens"
-                    element={<Jackets />}
-                  />
+                        <NotificationBell />
 
-                  <Route
-                    path="/kids"
-                    element={
-                      <ShopCategory
-                        banner={kid_banner}
-                        category="kid"
-                      />
-                    }
-                  />
+                        <MyOrdersButton />
 
-                  <Route
-                    path="/shoes"
-                    element={<Shoes />}
-                  />
+                        <div
+                            style={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                minHeight: '100vh'
+                            }}
+                        >
 
-                  <Route
-                    path="/casquette"
-                    element={<Casquette />}
-                  />
+                            <div style={{ flex: 1 }}>
 
-                  <Route
-                    path="/product/:productId"
-                    element={<Product />}
-                  />
+                                <Routes>
 
-                  <Route
-                    path="/cart"
-                    element={<Cart />}
-                  />
+                                    {/* HOME */}
 
-                  <Route
-                    path="/login"
-                    element={<Login />}
-                  />
+                                    <Route
+                                        path="/"
+                                        element={
+                                            <>
+                                                <Shop />
+                                                <GiveawayPromo />
+                                            </>
+                                        }
+                                    />
 
-                  <Route
-                    path="/signup"
-                    element={<Signup />}
-                  />
+                                    {/* SHOP */}
 
-                  <Route
-                    path="/forgot-password"
-                    element={<ForgotPassword />}
-                  />
+                                    <Route
+                                        path="/shop"
+                                        element={
+                                            <>
+                                                <Shop />
+                                                <GiveawayPromo />
+                                            </>
+                                        }
+                                    />
 
-                  <Route
-                    path="/reset-password/:token"
-                    element={<ResetPassword />}
-                  />
+                                    {/* TRY THE LOOK — RUNWAY */}
 
-                  <Route
-                    path="/orders"
-                    element={<Orders />}
-                  />
+                                    <Route
+                                        path="/try-the-look"
+                                        element={<TryTheLook />}
+                                    />
 
-                  <Route
-                    path="/admin"
-                    element={<Admin />}
-                  />
+                                    {/* SHOP CATEGORIES */}
 
-                  <Route
-                    path="/size-selection"
-                    element={<SizeSelection />}
-                  />
+                                    <Route
+                                        path="/mens"
+                                        element={<Mens />}
+                                    />
 
-                  <Route
-                    path="/health"
-                    element={<HealthCheck />}
-                  />
+                                    <Route
+                                        path="/womens"
+                                        element={<Jackets />}
+                                    />
 
-                  <Route
-                    path="/about"
-                    element={<About />}
-                  />
+                                    <Route
+                                        path="/kids"
+                                        element={
+                                            <ShopCategory
+                                                banner={kid_banner}
+                                                category="kid"
+                                            />
+                                        }
+                                    />
 
-                  <Route
-                    path="/privacy"
-                    element={<PrivacyPolicy />}
-                  />
+                                    <Route
+                                        path="/shoes"
+                                        element={<Shoes />}
+                                    />
 
-                  <Route
-                    path="/terms"
-                    element={<TermsConditions />}
-                  />
+                                    <Route
+                                        path="/casquette"
+                                        element={<Casquette />}
+                                    />
 
-                  <Route
-                    path="/offcut"
-                    element={<Offcut />}
-                  />
+                                    {/* PRODUCT */}
 
-                  <Route
-                    path="/night-26-shell"
-                    element={<Night26 />}
-                  />
-                </Routes>
-              </div>
+                                    <Route
+                                        path="/product/:productId"
+                                        element={<Product />}
+                                    />
 
-              <Footer logoSrc="/logo512.png" />
-            </div>
+                                    {/* CART */}
 
-            <BottomNavBar />
-          </div>
-        </div>
-      </BrowserRouter>
-    </ShopContextProvider>
-  );
+                                    <Route
+                                        path="/cart"
+                                        element={<Cart />}
+                                    />
+
+                                    {/* AUTHENTICATION */}
+
+                                    <Route
+                                        path="/login"
+                                        element={<Login />}
+                                    />
+
+                                    <Route
+                                        path="/signup"
+                                        element={<Signup />}
+                                    />
+
+                                    <Route
+                                        path="/forgot-password"
+                                        element={<ForgotPassword />}
+                                    />
+
+                                    <Route
+                                        path="/reset-password/:token"
+                                        element={<ResetPassword />}
+                                    />
+
+                                    {/* ORDERS */}
+
+                                    <Route
+                                        path="/orders"
+                                        element={<Orders />}
+                                    />
+
+                                    {/* ADMIN */}
+
+                                    <Route
+                                        path="/admin"
+                                        element={<Admin />}
+                                    />
+
+                                    {/* SIZE SELECTION */}
+
+                                    <Route
+                                        path="/size-selection"
+                                        element={<SizeSelection />}
+                                    />
+
+                                    {/* HEALTH CHECK */}
+
+                                    <Route
+                                        path="/health"
+                                        element={<HealthCheck />}
+                                    />
+
+                                    {/* ABOUT LANADA */}
+
+                                    <Route
+                                        path="/about"
+                                        element={<About />}
+                                    />
+
+                                    {/* PRIVACY POLICY */}
+
+                                    <Route
+                                        path="/privacy"
+                                        element={<PrivacyPolicy />}
+                                    />
+
+                                    {/* TERMS & CONDITIONS */}
+
+                                    <Route
+                                        path="/terms"
+                                        element={<TermsConditions />}
+                                    />
+
+                                    {/* OFF-CUT */}
+
+                                    <Route
+                                        path="/offcut"
+                                        element={<Offcut />}
+                                    />
+
+                                    {/* NIGHT '26 SHELL */}
+
+                                    <Route
+                                        path="/night-26-shell"
+                                        element={<Night26 />}
+                                    />
+
+                                </Routes>
+
+                            </div>
+
+                            {/* FOOTER */}
+
+                            <Footer logoSrc="/logo512.png" />
+
+                        </div>
+
+                        {/* MOBILE NAVIGATION */}
+
+                        <BottomNavBar />
+
+                    </div>
+
+                </div>
+
+            </BrowserRouter>
+
+        </ShopContextProvider>
+    );
 }
 
 export default App;
