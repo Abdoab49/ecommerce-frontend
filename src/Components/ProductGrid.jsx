@@ -4,7 +4,7 @@ import styles from "./ProductGrid.module.css";
 
 // هاد المسار مفترض ProductGrid.jsx فـ:
 // src/Components/ProductGrid/ProductGrid.jsx
-import worldCupProducts from "../../data/worldCupProducts.json";
+import worldCupProducts from "../data/worldCupProducts.json";
 
 const getDiscountPercentage = (oldPrice, price) => {
   const oldValue = Number(oldPrice);
