@@ -60,17 +60,23 @@ export default function GiveawayPromo() {
   }, []);
 
   useEffect(() => {
-    loadReward();
-    const h = () => loadReward();
-    window.addEventListener("storage", h);
-    window.addEventListener("lanada-giveaway-updated", h);
-    window.addEventListener("userChanged", h);
-    return () => {
-      window.removeEventListener("storage", h);
-      window.removeEventListener("lanada-giveaway-updated", h);
-      window.removeEventListener("userChanged", h);
-    };
-  }, [loadReward]);
+  loadReward();
+
+  const handler = () => loadReward();
+
+  const events = [
+    "storage",
+    "lanada-giveaway-updated",
+    "giveawayRewardUpdated",
+    "userChanged",
+  ];
+
+  events.forEach((name) => window.addEventListener(name, handler));
+
+  return () => {
+    events.forEach((name) => window.removeEventListener(name, handler));
+  };
+}, [loadReward]);
 
   // live countdown tick
   useEffect(() => {
