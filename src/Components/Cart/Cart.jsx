@@ -1,4 +1,4 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { ShopContext } from '../../Context/ShopContext';
@@ -10,6 +10,10 @@ import OrderConfirmationTicket from '../OrderConfirmationTicket/OrderConfirmatio
 import styles from './Cart.module.css';
 
 const API = 'https://backend-3lyx.onrender.com/api';
+
+const PENDING_PROMO_KEY = 'lanada_pending_promo';
+const GIVEAWAY_UPDATE_EVENT = 'lanada-giveaway-updated';
+const PROMO_TIMEOUT = 60000;
 
 // =========================================
 // PROFESSIONAL SVG ICONS
@@ -23,14 +27,12 @@ const CartIcon = ({ name, size = 18 }) => {
         <path d="m12 19-7-7 7-7" />
       </>
     ),
-
     bag: (
       <>
         <path d="M5 8h14l1 13H4L5 8Z" />
         <path d="M9 8a3 3 0 0 1 6 0" />
       </>
     ),
-
     trash: (
       <>
         <path d="M3 6h18" />
@@ -39,25 +41,21 @@ const CartIcon = ({ name, size = 18 }) => {
         <path d="M10 11v5M14 11v5" />
       </>
     ),
-
     close: (
       <>
         <path d="m18 6-12 12M6 6l12 12" />
       </>
     ),
-
     plus: (
       <>
         <path d="M12 5v14M5 12h14" />
       </>
     ),
-
     minus: (
       <>
         <path d="M5 12h14" />
       </>
     ),
-
     support: (
       <>
         <path d="M3 13v-2a9 9 0 0 1 18 0v2" />
@@ -66,14 +64,12 @@ const CartIcon = ({ name, size = 18 }) => {
         <path d="M17 19a5 5 0 0 1-5 2" />
       </>
     ),
-
     shield: (
       <>
         <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
         <path d="m9 12 2 2 4-4" />
       </>
     ),
-
     truck: (
       <>
         <path d="M3 6h11v12H3z" />
@@ -123,18 +119,19 @@ const Cart = () => {
   const [notification, setNotification] = useState(null);
 
   const [promoCode, setPromoCode] = useState(() => {
-    return localStorage.getItem('lanada_pending_promo') || '';
+    return localStorage.getItem(PENDING_PROMO_KEY) || '';
   });
 
   const [appliedPromoCode, setAppliedPromoCode] = useState('');
-
   const [promoPercent, setPromoPercent] = useState(0);
+  const [promoLoading, setPromoLoading] = useState(false);
+
+  const autoApplyRef = useRef('');
 
   const [loading, setLoading] = useState(false);
 
   // Original TruckButton animation state
   const [orderSuccess, setOrderSuccess] = useState(false);
-
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
   // Real order data
@@ -168,7 +165,6 @@ const Cart = () => {
 
     if (typeof price === 'string') {
       const value = parseFloat(price.replace(/[^0-9.]/g, ''));
-
       return Number.isNaN(value) ? 0 : value;
     }
 
@@ -213,22 +209,33 @@ const Cart = () => {
   // PROMO CODE VALIDATION
   // =========================================
 
-  const applyPromoCode = async () => {
-    const normalizedCode = promoCode.trim().toUpperCase();
+  const applyPromoCode = async (codeArg, options = {}) => {
+    const auto = options.auto === true;
+
+    if (promoLoading) {
+      return;
+    }
+
+    const normalizedCode = String(
+      typeof codeArg === 'string' ? codeArg : promoCode
+    )
+      .trim()
+      .toUpperCase();
 
     if (!normalizedCode) {
-      showNotice(
-        'error',
-        'Error',
-        'Please enter a promo code.'
-      );
-
+      if (!auto) {
+        showNotice('error', 'Error', 'Please enter a promo code.');
+      }
       return;
     }
 
     const userId = getUserId();
 
     if (!userId) {
+      if (auto) {
+        return;
+      }
+
       showNotice(
         'error',
         'Login required',
@@ -236,71 +243,139 @@ const Cart = () => {
       );
 
       navigate('/login');
-
       return;
     }
 
+    const isGiveaway = normalizedCode.startsWith('LANADA-');
+
+    const endpoint = isGiveaway
+      ? `${API}/giveaway/check-code`
+      : `${API}/promo/check-code`;
+
+    // Render free y9der ykhd wa9t bach yfi9
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), PROMO_TIMEOUT);
+
+    setPromoLoading(true);
+
     try {
-      const isGiveaway = normalizedCode.startsWith('LANADA-');
-
-      const endpoint = isGiveaway
-        ? `${API}/giveaway/check-code`
-        : `${API}/promo/check-code`;
-
       const response = await fetch(endpoint, {
         method: 'POST',
-
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
         },
-
         body: JSON.stringify({
           code: normalizedCode,
           userId
-        })
+        }),
+        signal: controller.signal
       });
 
-      const result = await response.json();
+      const rawText = await response.text();
 
-      if (result.valid) {
-        const discount = Number(result.discountPercent) || 0;
+      let result = {};
 
+      try {
+        result = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        result = {};
+      }
+
+      const discount = Number(result.discountPercent) || 0;
+
+      if (response.ok && result.valid === true && discount > 0) {
         setPromoPercent(discount);
-
         setAppliedPromoCode(normalizedCode);
-
         setPromoCode('');
 
-        if (!isGiveaway) {
-          localStorage.removeItem('lanada_pending_promo');
-        }
+        // Kanخلّيوه bach ytبّق tani ila rje3 l Cart 9bel commande
+        localStorage.setItem(PENDING_PROMO_KEY, normalizedCode);
 
         showNotice(
           'success',
           'Success',
           `Promo code applied: -${discount}%`
         );
-      } else {
-        setPromoPercent(0);
 
-        setAppliedPromoCode('');
-
-        showNotice(
-          'error',
-          'Invalid code',
-          result.message || 'Invalid or used code.'
-        );
+        return;
       }
+
+      setPromoPercent(0);
+      setAppliedPromoCode('');
+
+      if (
+        (localStorage.getItem(PENDING_PROMO_KEY) || '').toUpperCase() ===
+        normalizedCode
+      ) {
+        localStorage.removeItem(PENDING_PROMO_KEY);
+      }
+
+      if (auto) {
+        setPromoCode('');
+        return;
+      }
+
+      let message = result.message || result.error;
+
+      if (!message) {
+        if (response.status === 404) {
+          message = 'Promo service not found (404).';
+        } else if (response.status >= 500) {
+          message = `Server error (${response.status}). Please try again.`;
+        } else {
+          message = 'Invalid or used code.';
+        }
+      }
+
+      showNotice('error', 'Invalid code', message);
     } catch (error) {
       console.error('Promo error:', error);
+
+      if (auto) {
+        // Server 3ass: n3awdo mli yrje3 l Cart
+        autoApplyRef.current = '';
+        return;
+      }
 
       showNotice(
         'error',
         'Connection error',
-        'Please try again.'
+        error.name === 'AbortError'
+          ? 'The server took too long to respond. Please try again.'
+          : 'Please check your connection and try again.'
       );
+    } finally {
+      clearTimeout(timer);
+      setPromoLoading(false);
     }
   };
+
+  // =========================================
+  // AUTO-APPLY — code jay mn popup
+  // =========================================
+
+  useEffect(() => {
+    if (!cartItems.length || appliedPromoCode) {
+      return;
+    }
+
+    const pending = (localStorage.getItem(PENDING_PROMO_KEY) || '')
+      .trim()
+      .toUpperCase();
+
+    if (!pending || autoApplyRef.current === pending) {
+      return;
+    }
+
+    if (!getUserId()) {
+      return;
+    }
+
+    autoApplyRef.current = pending;
+    applyPromoCode(pending, { auto: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartItems.length, appliedPromoCode]);
 
   // =========================================
   // FORM VALIDATION
@@ -382,19 +457,10 @@ const Cart = () => {
       return;
     }
 
-
-const userId = getUserId();
-
-
-
+    const userId = getUserId();
 
     if (!cartItems.length) {
-      showNotice(
-        'error',
-        'Empty cart',
-        'Your cart is empty.'
-      );
-
+      showNotice('error', 'Empty cart', 'Your cart is empty.');
       return;
     }
 
@@ -404,7 +470,6 @@ const userId = getUserId();
         'Missing information',
         'Please complete the shipping information.'
       );
-
       return;
     }
 
@@ -422,28 +487,18 @@ const userId = getUserId();
 
       const response = await fetch(`${API}/orders`, {
         method: 'POST',
-
         headers: {
           'Content-Type': 'application/json'
         },
-
         body: JSON.stringify({
           userId,
-
           items: orderItems,
-
           subtotal,
-
           shipping: shippingFee,
-
           discountPercent: promoPercent,
-
           discountAmount: promoAmount,
-
           totalAmount: total,
-
           paymentMethod: 'cash_on_delivery',
-
           shippingAddress: {
             fullName,
             phone,
@@ -452,7 +507,6 @@ const userId = getUserId();
             street: address,
             country: 'Morocco'
           },
-
           promoCode: appliedPromoCode
         })
       });
@@ -468,21 +522,17 @@ const userId = getUserId();
 
         const confirmedOrder = {
           ...savedOrder,
-
           totalAmount:
             savedOrder.totalAmount ??
             result.totalAmount ??
             total,
-
           createdAt:
             savedOrder.createdAt ||
             result.createdAt ||
             new Date().toISOString(),
-
           paymentMethod:
             savedOrder.paymentMethod ||
             'cash_on_delivery',
-
           shippingAddress:
             savedOrder.shippingAddress ||
             {
@@ -500,17 +550,17 @@ const userId = getUserId();
         // Keep original TruckButton success animation
         setOrderSuccess(true);
 
-        // Giveaway cleanup after successful order
-        if (appliedPromoCode.startsWith('LANADA-')) {
-          localStorage.removeItem('lanada_giveaway_reward');
+        // Code tsta3mel → nmes7ouh w nkhbiw popup
+        if (appliedPromoCode) {
+          localStorage.removeItem(PENDING_PROMO_KEY);
 
-          localStorage.removeItem('lanada_pending_promo');
+          if (appliedPromoCode.startsWith('LANADA-')) {
+            localStorage.removeItem('lanada_giveaway_reward');
+            localStorage.removeItem('lanada_giveaway_seen_for');
+          }
 
-          localStorage.removeItem('lanada_giveaway_seen_for');
-
-          window.dispatchEvent(
-            new Event('giveawayRewardUpdated')
-          );
+          window.dispatchEvent(new Event(GIVEAWAY_UPDATE_EVENT));
+          window.dispatchEvent(new Event('giveawayRewardUpdated'));
         }
       } else {
         showNotice(
@@ -545,9 +595,7 @@ const userId = getUserId();
 
     // Scroll to top before showing confirmation
     window.scrollTo(0, 0);
-
     document.documentElement.scrollTop = 0;
-
     document.body.scrollTop = 0;
 
     const appContent = document.querySelector('.app-content');
@@ -628,7 +676,6 @@ const userId = getUserId();
           onClick={() => navigate('/')}
         >
           <CartIcon name="back" />
-
           <span>CONTINUE SHOPPING</span>
         </button>
 
@@ -638,9 +685,7 @@ const userId = getUserId();
 
         <div className={styles.headerBag}>
           <CartIcon name="bag" />
-
           BAG
-
           <b>{String(totalItems).padStart(2, '0')}</b>
         </div>
 
@@ -665,7 +710,6 @@ const userId = getUserId();
 
               <h1>
                 Shopping bag
-
                 <sup>
                   {String(totalItems).padStart(2, '0')}
                 </sup>
@@ -675,17 +719,12 @@ const userId = getUserId();
             <button
               className={styles.clearButton}
               onClick={() => {
-                if (
-                  window.confirm(
-                    'Remove all items from your cart?'
-                  )
-                ) {
+                if (window.confirm('Remove all items from your cart?')) {
                   clearCart();
                 }
               }}
             >
               <CartIcon name="trash" />
-
               <span>DELETE ALL</span>
             </button>
 
@@ -696,17 +735,12 @@ const userId = getUserId();
 
             {cartItems.map((item, index) => {
               const quantity = item.quantity || 1;
-
               const price = extractPrice(item.price);
 
               return (
                 <article
                   className={styles.productRow}
-                  key={
-                    item.id ||
-                    item._id ||
-                    `${item.name}-${index}`
-                  }
+                  key={item.id || item._id || `${item.name}-${index}`}
                 >
 
                   {/* Product image */}
@@ -811,7 +845,6 @@ const userId = getUserId();
 
             <div>
               <b>Need help with your order?</b>
-
               <p>
                 Our team is here to help you with sizing,
                 delivery and returns.
@@ -838,23 +871,16 @@ const userId = getUserId();
 
               <div>
                 <span>Total items</span>
-
-                <b>
-                  {String(totalItems).padStart(2, '0')} items
-                </b>
+                <b>{String(totalItems).padStart(2, '0')} items</b>
               </div>
 
               <div>
                 <span>Subtotal</span>
-
-                <b>
-                  {subtotal.toFixed(2)} DH
-                </b>
+                <b>{subtotal.toFixed(2)} DH</b>
               </div>
 
               <div>
                 <span>Est. delivery</span>
-
                 <b>
                   {shippingFee === 0
                     ? 'FREE'
@@ -864,15 +890,10 @@ const userId = getUserId();
 
               {promoPercent > 0 && (
                 <div className={styles.discountLine}>
-
                   <span>
-                    Discount ({promoPercent}%)
+                    Discount {appliedPromoCode ? `· ${appliedPromoCode}` : ''} ({promoPercent}%)
                   </span>
-
-                  <b>
-                    -{promoAmount.toFixed(2)} DH
-                  </b>
-
+                  <b>-{promoAmount.toFixed(2)} DH</b>
                 </div>
               )}
 
@@ -880,14 +901,11 @@ const userId = getUserId();
 
             {/* Total */}
             <div className={styles.totalLine}>
-
               <span>Final payment</span>
-
               <strong>
                 {total.toFixed(2)}
                 <small> DH</small>
               </strong>
-
             </div>
 
             {/* Promo code */}
@@ -898,9 +916,7 @@ const userId = getUserId();
                 value={promoCode}
                 onChange={(e) => {
                   setPromoCode(e.target.value);
-
                   setAppliedPromoCode('');
-
                   setPromoPercent(0);
                 }}
                 onKeyDown={(e) => {
@@ -908,16 +924,21 @@ const userId = getUserId();
                     applyPromoCode();
                   }
                 }}
-                placeholder="Enter promo code"
+                placeholder={
+                  appliedPromoCode
+                    ? `${appliedPromoCode} applied ✓`
+                    : 'Enter promo code'
+                }
                 aria-label="Promo code"
                 autoComplete="off"
               />
 
               <button
                 type="button"
-                onClick={applyPromoCode}
+                onClick={() => applyPromoCode()}
+                disabled={promoLoading}
               >
-                APPLY
+                {promoLoading ? 'CHECKING...' : 'APPLY'}
               </button>
 
             </div>
@@ -933,28 +954,17 @@ const userId = getUserId();
             <div className={styles.shippingForm}>
 
               <div className={styles.shippingFormHeading}>
-
                 <span className={styles.overline}>
                   DELIVERY DETAILS
                 </span>
-
-                <h3>
-                  Where should we send it?
-                </h3>
-
+                <h3>Where should we send it?</h3>
               </div>
 
               {/* Full name */}
               <input
                 type="text"
                 value={fullName}
-                onChange={(e) =>
-                  changeField(
-                    'fullName',
-                    e.target.value,
-                    setFullName
-                  )
-                }
+                onChange={(e) => changeField('fullName', e.target.value, setFullName)}
                 onBlur={() =>
                   setErrors((prev) => ({
                     ...prev,
@@ -965,21 +975,13 @@ const userId = getUserId();
                 className={errors.fullName ? styles.invalid : ''}
               />
 
-              {errors.fullName && (
-                <small>{errors.fullName}</small>
-              )}
+              {errors.fullName && <small>{errors.fullName}</small>}
 
               {/* Phone */}
               <input
                 type="tel"
                 value={phone}
-                onChange={(e) =>
-                  changeField(
-                    'phone',
-                    e.target.value,
-                    setPhone
-                  )
-                }
+                onChange={(e) => changeField('phone', e.target.value, setPhone)}
                 onBlur={() =>
                   setErrors((prev) => ({
                     ...prev,
@@ -990,26 +992,15 @@ const userId = getUserId();
                 className={errors.phone ? styles.invalid : ''}
               />
 
-              {errors.phone && (
-                <small>{errors.phone}</small>
-              )}
+              {errors.phone && <small>{errors.phone}</small>}
 
               {/* City */}
               <select
                 value={city}
                 onChange={(e) => {
-                  changeField(
-                    'city',
-                    e.target.value,
-                    setCity
-                  );
-
+                  changeField('city', e.target.value, setCity);
                   setRegion('');
-
-                  setErrors((prev) => ({
-                    ...prev,
-                    region: ''
-                  }));
+                  setErrors((prev) => ({ ...prev, region: '' }));
                 }}
                 onBlur={() =>
                   setErrors((prev) => ({
@@ -1019,35 +1010,23 @@ const userId = getUserId();
                 }
                 className={errors.city ? styles.invalid : ''}
               >
-
-                <option value="">
-                  Select city *
-                </option>
+                <option value="">Select city *</option>
 
                 {cities.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
                 ))}
-
               </select>
 
-              {errors.city && (
-                <small>{errors.city}</small>
-              )}
+              {errors.city && <small>{errors.city}</small>}
 
               {/* Region */}
               {city && (
                 <>
                   <select
                     value={region}
-                    onChange={(e) =>
-                      changeField(
-                        'region',
-                        e.target.value,
-                        setRegion
-                      )
-                    }
+                    onChange={(e) => changeField('region', e.target.value, setRegion)}
                     onBlur={() =>
                       setErrors((prev) => ({
                         ...prev,
@@ -1056,35 +1035,23 @@ const userId = getUserId();
                     }
                     className={errors.region ? styles.invalid : ''}
                   >
-
-                    <option value="">
-                      Select region *
-                    </option>
+                    <option value="">Select region *</option>
 
                     {getRegionsByCity(city).map((r) => (
                       <option key={r} value={r}>
                         {r}
                       </option>
                     ))}
-
                   </select>
 
-                  {errors.region && (
-                    <small>{errors.region}</small>
-                  )}
+                  {errors.region && <small>{errors.region}</small>}
                 </>
               )}
 
               {/* Delivery address */}
               <textarea
                 value={address}
-                onChange={(e) =>
-                  changeField(
-                    'address',
-                    e.target.value,
-                    setAddress
-                  )
-                }
+                onChange={(e) => changeField('address', e.target.value, setAddress)}
                 onBlur={() =>
                   setErrors((prev) => ({
                     ...prev,
@@ -1096,9 +1063,7 @@ const userId = getUserId();
                 className={errors.address ? styles.invalid : ''}
               />
 
-              {errors.address && (
-                <small>{errors.address}</small>
-              )}
+              {errors.address && <small>{errors.address}</small>}
 
             </div>
 
@@ -1114,9 +1079,7 @@ const userId = getUserId();
                 disabled={loading}
               />
 
-              <p>
-                Secure checkout · Cash on delivery
-              </p>
+              <p>Secure checkout · Cash on delivery</p>
 
             </div>
 
@@ -1129,7 +1092,6 @@ const userId = getUserId();
               <span>
                 <CartIcon name="shield" size={20} />
               </span>
-
               <p>
                 <b>SECURE PAYMENT</b>
                 <small>Your details are protected</small>
@@ -1140,7 +1102,6 @@ const userId = getUserId();
               <span>
                 <CartIcon name="truck" size={20} />
               </span>
-
               <p>
                 <b>DELIVERY ACROSS MOROCCO</b>
                 <small>Carefully packed, always</small>
@@ -1156,10 +1117,7 @@ const userId = getUserId();
       {/* Footer */}
       <footer className={styles.cartFooter}>
         LANADA<span>.</span>
-
-        <small>
-          MADE FOR EVERYDAY MOVEMENT.
-        </small>
+        <small>MADE FOR EVERYDAY MOVEMENT.</small>
       </footer>
 
     </div>
