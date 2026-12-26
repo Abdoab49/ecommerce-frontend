@@ -1,189 +1,120 @@
 
-/* Logoequipe.css */
+.logoequipe {
+  --marquee-speed: 35s;
 
-.logoequipe-container {
-  --bg: #0f0f0f;
-  --light: #f0ece4;
-  --muted: rgb(255, 255, 255);
-  --speed: 28s;
-  --speed-reverse: 22s;
-
-  min-height: 100vh;
-  background: var(--bg);
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  font-family: 'DM Sans', sans-serif;
+  width: 100%;
   overflow: hidden;
-}
+  background: #0f0f0f;
+  padding: 25px 0;
+  position: relative;
 
-.logoequipe-header {
-  text-align: center;
-  padding: 0 1rem 2.5rem;
-  opacity: 0;
-  animation: logoequipe-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
-}
-
-.logoequipe-eyebrow {
-  font-size: 0.6rem;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 0.55rem;
-}
-
-.logoequipe-h1 {
-  font-family: 'Anton', sans-serif;
-  font-size: clamp(2rem, 6vw, 3.8rem);
-  color: var(--light);
-  letter-spacing: 0.02em;
-  line-height: 1;
-  font-weight: 400;
-}
-
-.logoequipe-marqueeSection {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  opacity: 0;
-  animation: logoequipe-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
-}
-
-.logoequipe-marqueeRow {
-  display: flex;
-  overflow: hidden;
-  border-top: 1px solid rgba(240, 236, 228, 0.08);
-  border-bottom: 1px solid rgba(240, 236, 228, 0.08);
-  padding: 0.6rem 0;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
-}
-
-.logoequipe-marqueeRow:nth-child(even) {
-  background: rgba(0, 0, 0, 0.025);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 5%,
+    black 95%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 5%,
+    black 95%,
+    transparent
+  );
 }
 
 .logoequipe-track {
   display: flex;
-  gap: 0;
-  white-space: nowrap;
-  will-change: transform;
-  flex-shrink: 0;
+  width: max-content;
+  gap: 18px;
+  animation: logoequipe-scroll var(--marquee-speed) linear infinite;
 }
 
-.logoequipe-row1 .logoequipe-track {
-  animation: logoequipe-scroll-left var(--speed) linear infinite;
-}
-
-.logoequipe-row2 .logoequipe-track {
-  animation: logoequipe-scroll-right var(--speed-reverse) linear infinite;
-}
-
-.logoequipe-row3 .logoequipe-track {
-  animation: logoequipe-scroll-left calc(var(--speed) * 1.4) linear infinite;
-}
-
-.logoequipe-marqueeRow:hover .logoequipe-track {
+.logoequipe:hover .logoequipe-track {
   animation-play-state: paused;
 }
 
-@keyframes logoequipe-scroll-left {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes logoequipe-scroll-right {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-.logoequipe-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 1.2rem;
-  padding: 0.3rem 1.8rem;
-  font-family: 'Anton', sans-serif;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  user-select: none;
-}
-
-.logoequipe-row1 .logoequipe-item {
-  font-size: clamp(2.2rem, 5vw, 3.6rem);
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(240, 236, 228, 0.55);
-}
-
-.logoequipe-row1 .logoequipe-filled {
-  color: var(--light);
-  -webkit-text-stroke: 0;
-}
-
-.logoequipe-row2 .logoequipe-item {
-  font-size: clamp(1rem, 2.5vw, 1.5rem);
-  color: var(--light);
-}
-
-.logoequipe-badge {
-  display: inline-flex;
-  align-items: center;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 0.6rem;
-  font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.7);
-  background: var(--light);
-  border-radius: 100px;
-  padding: 3px 12px;
-}
-
-.logoequipe-row3 .logoequipe-item {
-  font-family: 'DM Sans', sans-serif;
-  font-size: clamp(0.65rem, 1.2vw, 0.8rem);
-  font-weight: 300;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.logoequipe-sep {
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgba(240, 236, 228, 0.22);
+.logoequipe-card {
+  width: 150px;
+  height: 150px;
   flex-shrink: 0;
-  vertical-align: middle;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  background: #181818;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+
+  transition: background 0.3s ease, border-color 0.3s ease,
+    transform 0.3s ease;
 }
 
-.logoequipe-footer {
+.logoequipe-card:hover {
+  background: #222;
+  border-color: rgba(255, 255, 255, 0.35);
+  transform: translateY(-5px);
+}
+
+.logoequipe-card img {
+  width: 75px;
+  height: 75px;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.logoequipe-card:hover img {
+  transform: scale(1.1);
+}
+
+.logoequipe-card h4 {
+  margin: 0;
+  color: #f0ece4;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
   text-align: center;
-  padding: 2.5rem 1rem 0;
-  font-size: 0.58rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: rgba(240, 236, 228, 0.14);
-  opacity: 0;
-  animation: logoequipe-up 0.8s ease 1s forwards;
+  white-space: nowrap;
 }
 
-@keyframes logoequipe-up {
+@keyframes logoequipe-scroll {
   from {
-    opacity: 0;
-    transform: translateY(14px);
+    transform: translateX(0);
   }
+
   to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateX(calc(-50% - 9px));
+  }
+}
+
+@media (max-width: 600px) {
+  .logoequipe-card {
+    width: 120px;
+    height: 125px;
+  }
+
+  .logoequipe-card img {
+    width: 60px;
+    height: 60px;
+  }
+
+  .logoequipe-track {
+    gap: 12px;
+  }
+
+  .logoequipe {
+    --marquee-speed: 28s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logoequipe-track {
+    animation-play-state: paused;
   }
 }

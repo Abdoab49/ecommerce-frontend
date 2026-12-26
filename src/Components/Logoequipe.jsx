@@ -1,5 +1,6 @@
+
 import React from 'react';
-import './MarqueeBusiness.module.css';
+import './Logoequipe.css';
 
 const Logoequipe = () => {
   const businesses = [
@@ -16,25 +17,20 @@ const Logoequipe = () => {
   ];
 
   return (
-    <div className="marquee">
-      <div className="marqueeGroup">
-        {businesses.map((business) => (
-          <div key={business.id} className="card">
-            <img src={business.image} alt={business.name} />
+    <section className="logoequipe">
+      <div className="logoequipe-track">
+        {[...businesses, ...businesses].map((business, index) => (
+          <div className="logoequipe-card" key={`${business.id}-${index}`}>
+            <img
+              src={business.image}
+              alt={business.name}
+              loading="lazy"
+            />
             <h4>{business.name}</h4>
           </div>
         ))}
       </div>
-
-      <div aria-hidden="true" className="marqueeGroup">
-        {businesses.map((business) => (
-          <div key={`dup-${business.id}`} className="card">
-            <img src={business.image} alt={business.name} />
-            <h4>{business.name}</h4>
-          </div>
-        ))}
-      </div>
-    </div>
+    </section>
   );
 };
 
