@@ -13,7 +13,14 @@ const Logoequipe = () => {
     { id: 7, name: 'NEWCASTLE', image: '/Assets/logos/logo7.png' },
     { id: 8, name: 'CHELSEA', image: '/Assets/logos/logo8.png' },
     { id: 9, name: 'ARSENAL', image: '/Assets/logos/logo9.png' },
-    { id: 10, name: 'ATLETICO MADRID', image: '/Assets/logos/logo10.png' }
+    { id: 10, name: 'ATLETICO MADRID', image: '/Assets/logos/logo10.png'  },
+    { id: 11, name: 'WYDAD', image: '/Assets/logos/logo11.png' },
+    { id: 12, name: 'PSG', image: '/Assets/logos/logo12.png' },
+    { id: 13, name: 'BAYERN', image: '/Assets/logos/logo13.png' },
+    { id: 14, name: 'INTER', image: '/Assets/logos/logo14.png' },
+    { id: 15, name: 'DORTMUND', image: '/Assets/logos/logo15.png' },
+    { id: 16, name: 'ROMA', image: '/Assets/logos/logo16.png' },    
+    { id: 17, name: 'REAL BETIS', image: '/Assets/logos/logo17.png' }
   ];
 
   return (
