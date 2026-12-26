@@ -1,5 +1,5 @@
 import React from 'react';
-import './Logoequipe.css';
+import './MarqueeBusiness.module.css';
 
 const Logoequipe = () => {
   const businesses = [
