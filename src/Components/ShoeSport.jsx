@@ -105,10 +105,10 @@ const ShoeSport = ({ sortOption = 'default' }) => {
     let products = [
         {
             id: 1,
-            name: 'T-Shirt Urban Black',
-            img: '/Assets/ShoeStore/tshirt1.png',
+            name: 'Real Madrid',
+            img: '/Assets/ShoeStore/sport1.png',
             sizes: 'S, M, L, XL',
-            company: 'YEEZY'
+            company: 'ADIDAS'
         },
         {
             id: 2,
