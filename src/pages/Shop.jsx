@@ -25,6 +25,7 @@ import Night26 from './Night26/Night26'
 import Sliders from '../Components/Sliders'
 import ClothesCarousel from '../Components/ClothesCarousel/ClothesCarousel'
 import Logoequipe from '../Components/Logoequipe'
+import ShoeSport from '../Components/ShoeSport'
 const Shop = () => {
     return (
         <div>
@@ -53,6 +54,7 @@ const Shop = () => {
             <Sliders />
             <ClothesCarousel />
             <Logoequipe />
+            <ShoeSport />
             <SocialIcons />
         </div>
     )
