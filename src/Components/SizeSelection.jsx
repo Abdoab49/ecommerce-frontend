@@ -13,13 +13,206 @@ import ProductGrid from './ProductGrid';
 
 gsap.registerPlugin(MorphSVGPlugin);
 
+const productImages = {
+  // MEN (1-8)
+  1: [
+    '/Assets/ShoeStore/tshirt1.png',
+    '/Assets/ShoeStore/tshirt2.png',
+    '/Assets/ShoeStore/tshirt3.png'
+  ],
+  2: [
+    '/Assets/ShoeStore/tshirt2.png',
+    '/Assets/ShoeStore/tshirt3.png',
+    '/Assets/ShoeStore/tshirt4.png'
+  ],
+  3: [
+    '/Assets/ShoeStore/tshirt3.png',
+    '/Assets/ShoeStore/tshirt4.png',
+    '/Assets/ShoeStore/tshirt5.png'
+  ],
+  4: [
+    '/Assets/ShoeStore/tshirt4.png',
+    '/Assets/ShoeStore/tshirt5.png',
+    '/Assets/ShoeStore/tshirt6.png'
+  ],
+  5: [
+    '/Assets/ShoeStore/tshirt5.png',
+    '/Assets/ShoeStore/tshirt6.png',
+    '/Assets/ShoeStore/tshirt7.png'
+  ],
+  6: [
+    '/Assets/ShoeStore/tshirt6.png',
+    '/Assets/ShoeStore/tshirt7.png',
+    '/Assets/ShoeStore/tshirt8.png'
+  ],
+  7: [
+    '/Assets/ShoeStore/tshirt7.png',
+    '/Assets/ShoeStore/tshirt1.png',
+    '/Assets/ShoeStore/tshirt2.png'
+  ],
+  8: [
+    '/Assets/ShoeStore/tshirt8.png',
+    '/Assets/ShoeStore/tshirt1.png',
+    '/Assets/ShoeStore/tshirt2.png'
+  ],
+
+  // WOMEN
+  9: [
+    '/Assets/tshirt/tshirt8.png',
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt2.png'
+  ],
+  10: [
+    '/Assets/tshirt/tshirt8.png',
+    '/Assets/tshirt/tshirt2.png',
+    '/Assets/tshirt/tshirt3.png'
+  ],
+  13: [
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt2.png',
+    '/Assets/tshirt/tshirt3.png'
+  ],
+  14: [
+    '/Assets/tshirt/tshirt2.png',
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt3.png'
+  ],
+  15: [
+    '/Assets/tshirt/tshirt3.png',
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt2.png'
+  ],
+  16: [
+    '/Assets/tshirt/tshirt4.png',
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt2.png'
+  ],
+  17: [
+    '/Assets/tshirt/tshirt5.png',
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt2.png'
+  ],
+  18: [
+    '/Assets/tshirt/tshirt6.png',
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt2.png'
+  ],
+  19: [
+    '/Assets/tshirt/tshirt7.png',
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt2.png'
+  ],
+  20: [
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt2.png',
+    '/Assets/tshirt/tshirt3.png'
+  ],
+
+  // KIDS
+  11: [
+    '/Assets/tshirt/tshirt8.png',
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt2.png'
+  ],
+  12: [
+    '/Assets/tshirt/tshirt8.png',
+    '/Assets/tshirt/tshirt2.png',
+    '/Assets/tshirt/tshirt3.png'
+  ],
+  21: [
+    '/Assets/tshirt/tshirt5.png',
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt2.png'
+  ],
+  22: [
+    '/Assets/tshirt/tshirt6.png',
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt2.png'
+  ],
+  23: [
+    '/Assets/tshirt/tshirt7.png',
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt2.png'
+  ],
+  24: [
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt2.png',
+    '/Assets/tshirt/tshirt3.png'
+  ],
+  25: [
+    '/Assets/tshirt/tshirt2.png',
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt3.png'
+  ],
+  26: [
+    '/Assets/tshirt/tshirt3.png',
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt2.png'
+  ],
+  27: [
+    '/Assets/tshirt/tshirt4.png',
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt2.png'
+  ],
+  28: [
+    '/Assets/tshirt/tshirt5.png',
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt2.png'
+  ],
+
+  // NEW T-SHIRTS (45-52)
+  45: [
+    '/Assets/tshirt/tshirt1.png',
+    '/Assets/tshirt/tshirt1_2.png',
+    '/Assets/tshirt/tshirt1_3.png'
+  ],
+  46: [
+    '/Assets/tshirt/tshirt2.png',
+    '/Assets/tshirt/tshirt2_2.png',
+    '/Assets/tshirt/tshirt2_3.png'
+  ],
+  47: [
+    '/Assets/tshirt/tshirt3.png',
+    '/Assets/tshirt/tshirt3_2.png',
+    '/Assets/tshirt/tshirt3_3.png'
+  ],
+  48: [
+    '/Assets/tshirt/tshirt4.png',
+    '/Assets/tshirt/tshirt4_2.png',
+    '/Assets/tshirt/tshirt4_3.png'
+  ],
+  49: [
+    '/Assets/tshirt/tshirt5.png',
+    '/Assets/tshirt/tshirt5_2.png',
+    '/Assets/tshirt/tshirt5_3.png'
+  ],
+  50: [
+    '/Assets/tshirt/tshirt6.png',
+    '/Assets/tshirt/tshirt6_2.png',
+    '/Assets/tshirt/tshirt6_3.png'
+  ],
+  51: [
+    '/Assets/tshirt/tshirt7.png',
+    '/Assets/tshirt/tshirt7_2.png',
+    '/Assets/tshirt/tshirt7_3.png'
+  ],
+  52: [
+    '/Assets/tshirt/tshirt8.png',
+    '/Assets/tshirt/tshirt8_2.png',
+    '/Assets/tshirt/tshirt8_3.png'
+  ]
+};
+
 const SizeSelection = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const product = location.state?.product || null;
 
-  // خاص ShoeSport يرسل source: 'shoesport'
-  const isShoeSportProduct = product?.source === 'shoesport';
+  // كيتعرف على ShoeSport من العلامة اللي كتجي مع المنتج
+  const isShoeSportProduct =
+    product?.source === 'shoesport' ||
+    product?.section === 'shoesport' ||
+    product?.category === 'shoesport';
 
   const { addToCart } = useContext(ShopContext);
 
@@ -39,198 +232,7 @@ const SizeSelection = () => {
     setIsSizeRequired(false);
   }, [product?.id, product?.source, product?.img]);
 
-  // صور المنتجات الأخرى، باقية بنفس المنطق القديم
-  const productImages = {
-    // MEN (1-8)
-    1: [
-      '/Assets/ShoeStore/tshirt1.png',
-      '/Assets/ShoeStore/tshirt2.png',
-      '/Assets/ShoeStore/tshirt3.png'
-    ],
-    2: [
-      '/Assets/ShoeStore/tshirt2.png',
-      '/Assets/ShoeStore/tshirt3.png',
-      '/Assets/ShoeStore/tshirt4.png'
-    ],
-    3: [
-      '/Assets/ShoeStore/tshirt3.png',
-      '/Assets/ShoeStore/tshirt4.png',
-      '/Assets/ShoeStore/tshirt5.png'
-    ],
-    4: [
-      '/Assets/ShoeStore/tshirt4.png',
-      '/Assets/ShoeStore/tshirt5.png',
-      '/Assets/ShoeStore/tshirt6.png'
-    ],
-    5: [
-      '/Assets/ShoeStore/tshirt5.png',
-      '/Assets/ShoeStore/tshirt6.png',
-      '/Assets/ShoeStore/tshirt7.png'
-    ],
-    6: [
-      '/Assets/ShoeStore/tshirt6.png',
-      '/Assets/ShoeStore/tshirt7.png',
-      '/Assets/ShoeStore/tshirt8.png'
-    ],
-    7: [
-      '/Assets/ShoeStore/tshirt7.png',
-      '/Assets/ShoeStore/tshirt1.png',
-      '/Assets/ShoeStore/tshirt2.png'
-    ],
-    8: [
-      '/Assets/ShoeStore/tshirt8.png',
-      '/Assets/ShoeStore/tshirt1.png',
-      '/Assets/ShoeStore/tshirt2.png'
-    ],
-
-    // WOMEN
-    9: [
-      '/Assets/tshirt/tshirt8.png',
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt2.png'
-    ],
-    10: [
-      '/Assets/tshirt/tshirt8.png',
-      '/Assets/tshirt/tshirt2.png',
-      '/Assets/tshirt/tshirt3.png'
-    ],
-    13: [
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt2.png',
-      '/Assets/tshirt/tshirt3.png'
-    ],
-    14: [
-      '/Assets/tshirt/tshirt2.png',
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt3.png'
-    ],
-    15: [
-      '/Assets/tshirt/tshirt3.png',
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt2.png'
-    ],
-    16: [
-      '/Assets/tshirt/tshirt4.png',
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt2.png'
-    ],
-    17: [
-      '/Assets/tshirt/tshirt5.png',
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt2.png'
-    ],
-    18: [
-      '/Assets/tshirt/tshirt6.png',
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt2.png'
-    ],
-    19: [
-      '/Assets/tshirt/tshirt7.png',
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt2.png'
-    ],
-    20: [
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt2.png',
-      '/Assets/tshirt/tshirt3.png'
-    ],
-
-    // KIDS
-    11: [
-      '/Assets/tshirt/tshirt8.png',
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt2.png'
-    ],
-    12: [
-      '/Assets/tshirt/tshirt8.png',
-      '/Assets/tshirt/tshirt2.png',
-      '/Assets/tshirt/tshirt3.png'
-    ],
-    21: [
-      '/Assets/tshirt/tshirt5.png',
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt2.png'
-    ],
-    22: [
-      '/Assets/tshirt/tshirt6.png',
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt2.png'
-    ],
-    23: [
-      '/Assets/tshirt/tshirt7.png',
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt2.png'
-    ],
-    24: [
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt2.png',
-      '/Assets/tshirt/tshirt3.png'
-    ],
-    25: [
-      '/Assets/tshirt/tshirt2.png',
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt3.png'
-    ],
-    26: [
-      '/Assets/tshirt/tshirt3.png',
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt2.png'
-    ],
-    27: [
-      '/Assets/tshirt/tshirt4.png',
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt2.png'
-    ],
-    28: [
-      '/Assets/tshirt/tshirt5.png',
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt2.png'
-    ],
-
-    // NEW T-SHIRTS (45-52)
-    45: [
-      '/Assets/tshirt/tshirt1.png',
-      '/Assets/tshirt/tshirt1_2.png',
-      '/Assets/tshirt/tshirt1_3.png'
-    ],
-    46: [
-      '/Assets/tshirt/tshirt2.png',
-      '/Assets/tshirt/tshirt2_2.png',
-      '/Assets/tshirt/tshirt2_3.png'
-    ],
-    47: [
-      '/Assets/tshirt/tshirt3.png',
-      '/Assets/tshirt/tshirt3_2.png',
-      '/Assets/tshirt/tshirt3_3.png'
-    ],
-    48: [
-      '/Assets/tshirt/tshirt4.png',
-      '/Assets/tshirt/tshirt4_2.png',
-      '/Assets/tshirt/tshirt4_3.png'
-    ],
-    49: [
-      '/Assets/tshirt/tshirt5.png',
-      '/Assets/tshirt/tshirt5_2.png',
-      '/Assets/tshirt/tshirt5_3.png'
-    ],
-    50: [
-      '/Assets/tshirt/tshirt6.png',
-      '/Assets/tshirt/tshirt6_2.png',
-      '/Assets/tshirt/tshirt6_3.png'
-    ],
-    51: [
-      '/Assets/tshirt/tshirt7.png',
-      '/Assets/tshirt/tshirt7_2.png',
-      '/Assets/tshirt/tshirt7_3.png'
-    ],
-    52: [
-      '/Assets/tshirt/tshirt8.png',
-      '/Assets/tshirt/tshirt8_2.png',
-      '/Assets/tshirt/tshirt8_3.png'
-    ]
-  };
-
-  // بيانات المنتج
+  // تجهيز معلومات المنتج والصور
   const productData = (() => {
     const parsedNewPrice =
       typeof product?.price === 'string'
@@ -260,7 +262,6 @@ const SizeSelection = () => {
       }
     }
 
-    // نفس طريقة حساب الثمن القديم الموجودة فالكود الأصلي
     if (!oldPrice || oldPrice <= newPrice) {
       oldPrice = Math.round(newPrice * 1.5);
     }
@@ -270,21 +271,25 @@ const SizeSelection = () => {
         ? Math.round(((oldPrice - newPrice) / oldPrice) * 100)
         : 0;
 
+    const productMainImage = product?.img || product?.image;
+
     const receivedImages =
-      Array.isArray(product?.images) && product.images.length > 0
+      Array.isArray(product?.images)
         ? product.images.filter(Boolean)
         : [];
 
     let images;
 
     if (isShoeSportProduct) {
-      // ShoeSport يستعمل صورة المنتج اللي توصّلات من ShoeSport
-      images =
-        receivedImages.length > 0
-          ? receivedImages
-          : [product?.img || product?.image].filter(Boolean);
+      // ShoeSport: صورة img ديالو هي الأولى، ماشي صور مختارة حسب id
+      images = [
+        ...new Set([
+          productMainImage,
+          ...receivedImages
+        ].filter(Boolean))
+      ];
     } else {
-      // باقي المنتجات كيبقاو على الصور القديمة ديالهم
+      // باقي المنتجات كيبقاو على منطق الصور القديم
       images =
         receivedImages.length > 0
           ? receivedImages
@@ -292,7 +297,9 @@ const SizeSelection = () => {
     }
 
     if (!images || images.length === 0) {
-      images = ['/Assets/ShoeStore/tshirt1.png'];
+      images = [
+        productMainImage || '/Assets/ShoeStore/tshirt1.png'
+      ];
     }
 
     const receivedSizes = Array.isArray(product?.sizes)
@@ -328,8 +335,7 @@ const SizeSelection = () => {
       new_price: newPrice,
       old_price: oldPrice,
       image:
-        product?.img ||
-        product?.image ||
+        productMainImage ||
         images[0] ||
         '/Assets/ShoeStore/tshirt1.png',
       images
@@ -373,7 +379,6 @@ const SizeSelection = () => {
     setIsSizeRequired(false);
   };
 
-  // إضافة المنتج للسلة من بعد اختيار المقاس
   const handleAddToCart = () => {
     if (!selectedSize) {
       setIsSizeRequired(true);
@@ -389,13 +394,22 @@ const SizeSelection = () => {
     setIsAnimating(true);
     button.classList.add('active');
 
-    // كيزيد المنتج للسلة من خلال ShopContext
+    // كيزيد المنتج للسلة من بعد اختيار المقاس
     addToCart(productData.id, selectedSize, productData);
 
-    const morph = button.querySelector(`.${styles.morph} path`);
+    const morph = button.querySelector(
+      `.${styles.morph} path`
+    );
+
     const shirt = button.querySelectorAll(
       `.${styles.shirt} svg > path`
     );
+
+    const goToCart = () => {
+      button.classList.remove('active');
+      setIsAnimating(false);
+      navigate('/cart');
+    };
 
     if (morph && shirt.length > 0) {
       try {
@@ -487,11 +501,7 @@ const SizeSelection = () => {
               '--cart-x': '-48px',
               '--cart-scale': 0.75,
               duration: 0.25,
-              onComplete: () => {
-                button.classList.remove('active');
-                setIsAnimating(false);
-                navigate('/cart');
-              }
+              onComplete: goToCart
             }
           ]
         });
@@ -546,19 +556,10 @@ const SizeSelection = () => {
         });
       } catch (error) {
         console.log('GSAP Animation error:', error);
-
-        setTimeout(() => {
-          button.classList.remove('active');
-          setIsAnimating(false);
-          navigate('/cart');
-        }, 1500);
+        setTimeout(goToCart, 1500);
       }
     } else {
-      setTimeout(() => {
-        button.classList.remove('active');
-        setIsAnimating(false);
-        navigate('/cart');
-      }, 1500);
+      setTimeout(goToCart, 1500);
     }
   };
 
@@ -593,7 +594,10 @@ const SizeSelection = () => {
         <div className={styles.imageSection}>
           <div className={styles.imageFrame}>
             <img
-              src={productData.images[currentImage]}
+              src={
+                productData.images[currentImage] ||
+                productData.image
+              }
               alt={productData.name}
               className={styles.productImage}
             />
@@ -643,8 +647,11 @@ const SizeSelection = () => {
         <div className={styles.infoSection}>
           <p className={styles.brand}>{productData.brand}</p>
           <h1 className={styles.title}>{productData.name}</h1>
+
           <p className={styles.subtitle}>
-            {productData.name} T-Shirt
+            {isShoeSportProduct
+              ? `${productData.name} Sport Shirt`
+              : `${productData.name} T-Shirt`}
           </p>
 
           <div className={styles.priceRow}>
@@ -665,6 +672,7 @@ const SizeSelection = () => {
           </div>
 
           <p className={styles.taxInfo}>incl. of taxes</p>
+
           <p className={styles.dutyInfo}>
             (Also includes all applicable duties)
           </p>
@@ -695,7 +703,7 @@ const SizeSelection = () => {
             )}
           </div>
 
-          {/* ADD TO CART */}
+          {/* ADD TO CART BUTTON */}
           <div className={styles.cartRow}>
             <button
               ref={buttonRef}
@@ -777,7 +785,7 @@ const SizeSelection = () => {
         </div>
       </div>
 
-      {/* ShoeStore products ما يبانوش ملي المنتج جاي من ShoeSport */}
+      {/* هاد المنتجات ديال ShoeStore، ما كيبانوش مع ShoeSport */}
       {!isShoeSportProduct && (
         <>
           <div className={styles.relatedSection}>
