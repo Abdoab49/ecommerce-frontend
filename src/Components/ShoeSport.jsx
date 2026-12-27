@@ -1,5 +1,4 @@
-
-import React, { useState } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getProductPrice } from '../Data/prices';
 import './ShoeStore.css';
@@ -7,14 +6,30 @@ import './ShoeStore.css';
 const ShoeSport = ({ sortOption = 'default' }) => {
     const navigate = useNavigate();
 
-    const [notification, setNotification] = useState({
-        show: false,
-        message: ''
-    });
+    // فتح صفحة اختيار المقاس مع الحفاظ على صورة وبيانات ShoeSport
+    const goToSizeSelection = (product) => {
+        const images = [
+            ...new Set([
+                product.img,
+                ...(Array.isArray(product.images) ? product.images : [])
+            ].filter(Boolean))
+        ];
 
-    const [clickedButton, setClickedButton] = useState(null);
+        navigate('/size-selection', {
+            state: {
+                product: {
+                    ...product,
+                    source: 'shoesport',
+                    section: 'shoesport',
+                    category: 'shoesport',
+                    image: product.img || product.image || images[0],
+                    images
+                }
+            }
+        });
+    };
 
-    // DISCOUNT PERCENTAGE
+    // نسبة التخفيض
     const getDiscountPercentage = (oldPrice, newPrice) => {
         if (
             !Number.isFinite(oldPrice) ||
@@ -25,83 +40,10 @@ const ShoeSport = ({ sortOption = 'default' }) => {
             return 0;
         }
 
-        return Math.round(
-            ((oldPrice - newPrice) / oldPrice) * 100
-        );
+        return Math.round(((oldPrice - newPrice) / oldPrice) * 100);
     };
 
-    // SIZE SELECTION
-    const goToSizeSelection = (product) => {
-        navigate('/size-selection', {
-            state: { product }
-        });
-    };
-
-    // ADD TO CART
-    const addToCart = (productName, price, productId, e) => {
-        e.stopPropagation();
-
-        setClickedButton(productId);
-
-        setTimeout(() => {
-            setClickedButton(null);
-        }, 300);
-
-        const newItem = {
-            id: productId,
-            name: productName,
-            title: productName,
-            price: price,
-            quantity: 1,
-            size: 'M',
-            category: 'shoestore',
-            image: `/Assets/ShoeStore/tshirt${productId}.png`,
-            brand: 'ShoeStore'
-        };
-
-        let existingCart = [];
-
-        try {
-            existingCart = JSON.parse(
-                localStorage.getItem('cart') || '[]'
-            );
-
-            if (!Array.isArray(existingCart)) {
-                existingCart = [];
-            }
-        } catch {
-            existingCart = [];
-        }
-
-        const existingIndex = existingCart.findIndex(
-            item => item.id === productId
-        );
-
-        if (existingIndex > -1) {
-            existingCart[existingIndex].quantity += 1;
-        } else {
-            existingCart.push(newItem);
-        }
-
-        localStorage.setItem(
-            'cart',
-            JSON.stringify(existingCart)
-        );
-
-        setNotification({
-            show: true,
-            message: `${productName} added to cart!`
-        });
-
-        setTimeout(() => {
-            setNotification({
-                show: false,
-                message: ''
-            });
-        }, 2000);
-    };
-
-    // PRODUCTS
+    // المنتجات
     let products = [
         {
             id: 1,
@@ -161,8 +103,8 @@ const ShoeSport = ({ sortOption = 'default' }) => {
         }
     ];
 
-    // ADD PRICES
-    products = products.map(product => {
+    // إضافة الأثمنة
+    products = products.map((product) => {
         const priceData = getProductPrice(product.name) || {};
 
         return {
@@ -172,26 +114,22 @@ const ShoeSport = ({ sortOption = 'default' }) => {
         };
     });
 
-    // SORT PRODUCTS
+    // ترتيب المنتجات
     if (sortOption === 'price-asc') {
-        products = [...products].sort(
-            (a, b) => a.price - b.price
-        );
+        products = [...products].sort((a, b) => a.price - b.price);
     } else if (sortOption === 'price-desc') {
-        products = [...products].sort(
-            (a, b) => b.price - a.price
-        );
+        products = [...products].sort((a, b) => b.price - a.price);
     } else if (sortOption === 'name-asc') {
-        products = [...products].sort(
-            (a, b) => a.name.localeCompare(b.name)
+        products = [...products].sort((a, b) =>
+            a.name.localeCompare(b.name)
         );
     } else if (sortOption === 'name-desc') {
-        products = [...products].sort(
-            (a, b) => b.name.localeCompare(a.name)
+        products = [...products].sort((a, b) =>
+            b.name.localeCompare(a.name)
         );
     }
 
-    // PRODUCT CARD
+    // كارت المنتج
     const ProductCard = ({ product }) => {
         const price = product.price;
         const oldPrice = product.old_price;
@@ -201,27 +139,25 @@ const ShoeSport = ({ sortOption = 'default' }) => {
             price
         );
 
+        const openProductSizeSelection = () => {
+            goToSizeSelection({
+                ...product,
+                price,
+                old_price: oldPrice
+            });
+        };
+
         return (
             <div className="page-wrapper">
                 <div className="page-inner">
                     <div className="row">
-
                         <div
                             className="el-wrapper"
-                            onClick={() =>
-                                goToSizeSelection({
-                                    ...product,
-                                    price,
-                                    old_price: oldPrice
-                                })
-                            }
+                            onClick={openProductSizeSelection}
                             style={{ cursor: 'pointer' }}
                         >
-
-                            {/* PRODUCT IMAGE */}
+                            {/* صورة المنتج */}
                             <div className="box-up">
-
-                                {/* PROMO BADGE */}
                                 {discountPercentage > 0 && (
                                     <div className="product-promo-badge">
                                         <span className="promo-label">
@@ -243,7 +179,6 @@ const ShoeSport = ({ sortOption = 'default' }) => {
 
                                 <div className="img-info">
                                     <div className="info-inner">
-
                                         <span className="p-name">
                                             {product.name}
                                         </span>
@@ -251,31 +186,26 @@ const ShoeSport = ({ sortOption = 'default' }) => {
                                         <span className="p-company">
                                             {product.company}
                                         </span>
-
                                     </div>
 
                                     {product.sizes && (
                                         <div className="a-size">
-                                            Available sizes:
-                                            {' '}
+                                            Available sizes:{' '}
                                             <span className="size">
                                                 {product.sizes}
                                             </span>
                                         </div>
                                     )}
                                 </div>
-
                             </div>
 
-                            {/* PRODUCT PRICE AND CART */}
+                            {/* الثمن وزر فتح اختيار المقاس */}
                             <div className="box-down">
-
                                 <div className="h-bg">
                                     <div className="h-bg-inner"></div>
                                 </div>
 
                                 <div className="cart">
-
                                     <span className="price">
                                         {price} DH
 
@@ -287,31 +217,19 @@ const ShoeSport = ({ sortOption = 'default' }) => {
                                     </span>
 
                                     <div
-                                        className={`add-to-cart ${
-                                            clickedButton === product.id
-                                                ? 'clicked'
-                                                : ''
-                                        }`}
-                                        onClick={(e) =>
-                                            addToCart(
-                                                product.name,
-                                                price,
-                                                product.id,
-                                                e
-                                            )
-                                        }
+                                        className="add-to-cart"
+                                        onClick={(event) => {
+                                            event.stopPropagation();
+                                            openProductSizeSelection();
+                                        }}
                                     >
                                         <span className="txt">
                                             Add in cart
                                         </span>
                                     </div>
-
                                 </div>
-
                             </div>
-
                         </div>
-
                     </div>
                 </div>
             </div>
@@ -320,24 +238,14 @@ const ShoeSport = ({ sortOption = 'default' }) => {
 
     return (
         <div className="products-container">
-
-            {/* ALL PRODUCTS */}
             <div className="products-wrapper">
-                {products.map(product => (
+                {products.map((product) => (
                     <ProductCard
                         key={product.id}
                         product={product}
                     />
                 ))}
             </div>
-
-            {/* CART NOTIFICATION */}
-            {notification.show && (
-                <div className="cart-notification">
-                    {notification.message}
-                </div>
-            )}
-
         </div>
     );
 };
