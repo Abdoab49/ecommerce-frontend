@@ -1,20 +1,86 @@
-
-import React, { useState } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getProductPrice } from '../Data/prices';
 import './ShoeStore.css';
 
 const ShoeStore = ({ sortOption = 'default' }) => {
     const navigate = useNavigate();
 
-    const [cartItems, setCartItems] = useState([]);
-    const [notification, setNotification] = useState({
-        show: false,
-        message: ''
-    });
-    const [clickedButton, setClickedButton] = useState(null);
+    // جميع معلومات المنتجات كتتحدد هنا مباشرة
+    const products = [
+        {
+            id: 1,
+            name: 'T-Shirt Urban Black',
+            img: '/Assets/ShoeStore/tshirt1.png',
+            sizes: 'S, M, L, XL',
+            company: 'YEEZY',
+            price: 180,
+            old_price: 220
+        },
+        {
+            id: 2,
+            name: 'T-Shirt Football Pro',
+            img: '/Assets/ShoeStore/tshirt2.png',
+            sizes: 'S, M, L, XL',
+            company: 'YEEZY',
+            price: 200,
+            old_price: 250
+        },
+        {
+            id: 3,
+            name: 'T-Shirt Basketball Elite',
+            img: '/Assets/ShoeStore/tshirt3.png',
+            sizes: 'S, M, L, XL',
+            company: 'YEEZY',
+            price: 190,
+            old_price: 230
+        },
+        {
+            id: 4,
+            name: 'T-Shirt Football Classic',
+            img: '/Assets/ShoeStore/tshirt4.png',
+            sizes: 'S, M, L, XL',
+            company: 'YEEZY',
+            price: 180,
+            old_price: 220
+        },
+        {
+            id: 5,
+            name: 'T-Shirt Football Vintage',
+            img: '/Assets/ShoeStore/tshirt5.png',
+            sizes: 'S, M, L, XL',
+            company: 'YEEZY',
+            price: 160,
+            old_price: 200
+        },
+        {
+            id: 6,
+            name: 'T-Shirt Football Premium',
+            img: '/Assets/ShoeStore/tshirt6.png',
+            sizes: 'S, M, L, XL',
+            company: 'YEEZY',
+            price: 210,
+            old_price: 250
+        },
+        {
+            id: 7,
+            name: 'T-Shirt Basketball Legend',
+            img: '/Assets/ShoeStore/tshirt7.png',
+            sizes: 'S, M, L, XL',
+            company: 'YEEZY',
+            price: 190,
+            old_price: 230
+        },
+        {
+            id: 8,
+            name: 'T-Shirt Football Limited',
+            img: '/Assets/ShoeStore/tshirt8.png',
+            sizes: 'S, M, L, XL',
+            company: 'YEEZY',
+            price: 220,
+            old_price: 270
+        }
+    ];
 
-    // Calculate discount percentage
     const getDiscountPercentage = (oldPrice, newPrice) => {
         if (
             !Number.isFinite(oldPrice) ||
@@ -30,193 +96,72 @@ const ShoeStore = ({ sortOption = 'default' }) => {
         );
     };
 
-    // Go to size selection
+    // كيمشي لاختيار المقاس وكيبعت معاه صورة وثمن المنتج
     const goToSizeSelection = (product) => {
+        const mainImage = product.img || product.image || '';
+
+        const images = [
+            ...new Set([
+                mainImage,
+                ...(Array.isArray(product.images) ? product.images : [])
+            ].filter(Boolean))
+        ];
+
         navigate('/size-selection', {
-            state: { product }
-        });
-    };
-
-    // Add product to cart
-    const addToCart = async (productName, price, productId, e) => {
-        e.stopPropagation();
-
-        setClickedButton(productId);
-        setTimeout(() => setClickedButton(null), 300);
-
-        const newItem = {
-            id: productId,
-            name: productName,
-            title: productName,
-            price: price,
-            quantity: 1,
-            size: 'M',
-            category: 'shoestore',
-            image: `/Assets/ShoeStore/tshirt${productId}.png`,
-            brand: 'ShoeStore'
-        };
-
-        let existingCart = [];
-
-        try {
-            existingCart = JSON.parse(
-                localStorage.getItem('cart') || '[]'
-            );
-
-            if (!Array.isArray(existingCart)) {
-                existingCart = [];
+            state: {
+                product: {
+                    ...product,
+                    source: 'shoestore',
+                    section: 'shoestore',
+                    category: 'shoestore',
+                    price: product.price,
+                    new_price: product.price,
+                    old_price: product.old_price,
+                    image: mainImage,
+                    images
+                }
             }
-        } catch {
-            existingCart = [];
-        }
-
-        const existingIndex = existingCart.findIndex(
-            item => item.id === productId
-        );
-
-        if (existingIndex > -1) {
-            existingCart[existingIndex].quantity += 1;
-        } else {
-            existingCart.push(newItem);
-        }
-
-        localStorage.setItem('cart', JSON.stringify(existingCart));
-        setCartItems(existingCart);
-
-        setNotification({
-            show: true,
-            message: `${productName} added to cart!`
         });
-
-        setTimeout(() => {
-            setNotification({
-                show: false,
-                message: ''
-            });
-        }, 2000);
     };
 
-    // PRODUCTS
-    let products = [
-        {
-            id: 1,
-            name: 'T-Shirt Urban Black',
-            img: '/Assets/ShoeStore/tshirt1.png',
-            sizes: 'S, M, L, XL',
-            company: 'YEEZY'
-        },
-        {
-            id: 2,
-            name: 'T-Shirt Football Pro',
-            img: '/Assets/ShoeStore/tshirt2.png',
-            sizes: 'S, M, L, XL',
-            company: 'YEEZY'
-        },
-        {
-            id: 3,
-            name: 'T-Shirt Basketball Elite',
-            img: '/Assets/ShoeStore/tshirt3.png',
-            sizes: 'S, M, L, XL',
-            company: 'YEEZY'
-        },
-        {
-            id: 4,
-            name: 'T-Shirt Football Classic',
-            img: '/Assets/ShoeStore/tshirt4.png',
-            sizes: 'S, M, L, XL',
-            company: 'YEEZY'
-        },
-        {
-            id: 5,
-            name: 'T-Shirt Football Vintage',
-            img: '/Assets/ShoeStore/tshirt5.png',
-            sizes: 'S, M, L, XL',
-            company: 'YEEZY'
-        },
-        {
-            id: 6,
-            name: 'T-Shirt Football Premium',
-            img: '/Assets/ShoeStore/tshirt6.png',
-            sizes: 'S, M, L, XL',
-            company: 'YEEZY'
-        },
-        {
-            id: 7,
-            name: 'T-Shirt Basketball Legend',
-            img: '/Assets/ShoeStore/tshirt7.png',
-            sizes: 'S, M, L, XL',
-            company: 'YEEZY'
-        },
-        {
-            id: 8,
-            name: 'T-Shirt Football Limited',
-            img: '/Assets/ShoeStore/tshirt8.png',
-            sizes: 'S, M, L, XL',
-            company: 'YEEZY'
-        }
-    ];
+    // ترتيب المنتجات
+    const sortedProducts = [...products];
 
-    // ADD PRICES
-    products = products.map(product => {
-        const priceData = getProductPrice(product.name) || {};
-
-        return {
-            ...product,
-            price: Number(priceData.new_price) || 0,
-            old_price: Number(priceData.old_price) || 0
-        };
-    });
-
-    // SORT PRODUCTS
     if (sortOption === 'price-asc') {
-        products = [...products].sort(
-            (a, b) => a.price - b.price
-        );
+        sortedProducts.sort((a, b) => a.price - b.price);
     } else if (sortOption === 'price-desc') {
-        products = [...products].sort(
-            (a, b) => b.price - a.price
-        );
+        sortedProducts.sort((a, b) => b.price - a.price);
     } else if (sortOption === 'name-asc') {
-        products = [...products].sort(
-            (a, b) => a.name.localeCompare(b.name)
+        sortedProducts.sort((a, b) =>
+            a.name.localeCompare(b.name)
         );
     } else if (sortOption === 'name-desc') {
-        products = [...products].sort(
-            (a, b) => b.name.localeCompare(a.name)
+        sortedProducts.sort((a, b) =>
+            b.name.localeCompare(a.name)
         );
     }
 
-    // PRODUCT CARD
     const ProductCard = ({ product }) => {
-        const price = product.price;
-        const oldPrice = product.old_price;
-
         const discountPercentage = getDiscountPercentage(
-            oldPrice,
-            price
+            product.old_price,
+            product.price
         );
+
+        const openSizeSelection = () => {
+            goToSizeSelection(product);
+        };
 
         return (
             <div className="page-wrapper">
                 <div className="page-inner">
                     <div className="row">
-
                         <div
                             className="el-wrapper"
-                            onClick={() =>
-                                goToSizeSelection({
-                                    ...product,
-                                    price,
-                                    old_price: oldPrice
-                                })
-                            }
+                            onClick={openSizeSelection}
                             style={{ cursor: 'pointer' }}
                         >
-
-                            {/* PRODUCT IMAGE */}
+                            {/* صورة ومعلومات المنتج */}
                             <div className="box-up">
-
-                                {/* PROMO BADGE */}
                                 {discountPercentage > 0 && (
                                     <div className="product-promo-badge">
                                         <span className="promo-label">
@@ -249,8 +194,7 @@ const ShoeStore = ({ sortOption = 'default' }) => {
 
                                     {product.sizes && (
                                         <div className="a-size">
-                                            Available sizes:
-                                            {' '}
+                                            Available sizes:{' '}
                                             <span className="size">
                                                 {product.sizes}
                                             </span>
@@ -259,48 +203,36 @@ const ShoeStore = ({ sortOption = 'default' }) => {
                                 </div>
                             </div>
 
-                            {/* PRODUCT PRICE AND CART */}
+                            {/* الثمن وزر اختيار المقاس */}
                             <div className="box-down">
-
                                 <div className="h-bg">
                                     <div className="h-bg-inner"></div>
                                 </div>
 
                                 <div className="cart">
-
                                     <span className="price">
-                                        {price} DH
+                                        {product.price} DH
 
-                                        {oldPrice > price && (
+                                        {product.old_price > product.price && (
                                             <span className="old-price">
-                                                {oldPrice} DH
+                                                {product.old_price} DH
                                             </span>
                                         )}
                                     </span>
 
                                     <div
-                                        className={`add-to-cart ${
-                                            clickedButton === product.id
-                                                ? 'clicked'
-                                                : ''
-                                        }`}
-                                        onClick={(e) =>
-                                            addToCart(
-                                                product.name,
-                                                price,
-                                                product.id,
-                                                e
-                                            )
-                                        }
+                                        className="add-to-cart"
+                                        onClick={(event) => {
+                                            event.stopPropagation();
+                                            openSizeSelection();
+                                        }}
                                     >
                                         <span className="txt">
                                             Add in cart
                                         </span>
                                     </div>
-
                                 </div>
                             </div>
-
                         </div>
                     </div>
                 </div>
@@ -310,24 +242,14 @@ const ShoeStore = ({ sortOption = 'default' }) => {
 
     return (
         <div className="products-container">
-
-            {/* ALL PRODUCTS - TWO COLUMNS */}
             <div className="products-wrapper">
-                {products.map(product => (
+                {sortedProducts.map((product) => (
                     <ProductCard
                         key={product.id}
                         product={product}
                     />
                 ))}
             </div>
-
-            {/* CART NOTIFICATION */}
-            {notification.show && (
-                <div className="cart-notification">
-                    {notification.message}
-                </div>
-            )}
-
         </div>
     );
 };
