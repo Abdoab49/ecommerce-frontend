@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './ProductGrid.module.css';
@@ -6,7 +5,6 @@ import styles from './ProductGrid.module.css';
 const ProductGrid = () => {
     const navigate = useNavigate();
 
-    // AUTOMATIC DISCOUNT CALCULATION
     const getDiscountPercentage = (oldPrice, price) => {
         const oldValue = Number(oldPrice);
         const newValue = Number(price);
@@ -25,7 +23,7 @@ const ProductGrid = () => {
         );
     };
 
-    // WORLD CUP PRODUCTS
+    // الثمن والمقاسات والصور كتتحكم فيهم مباشرة من هنا
     const products = [
         {
             id: 45,
@@ -34,6 +32,7 @@ const ProductGrid = () => {
             description: 'National Team Jersey',
             price: 45,
             oldPrice: 70,
+            sizes: ['S', 'M', 'L', 'XL'],
             images: [
                 '/Assets/tshirt/tshirt1.png',
                 '/Assets/tshirt/tshirt1_2.png',
@@ -48,6 +47,7 @@ const ProductGrid = () => {
             description: 'National Team Jersey',
             price: 45,
             oldPrice: 70,
+            sizes: ['S', 'M', 'L', 'XL'],
             images: [
                 '/Assets/tshirt/tshirt2.png',
                 '/Assets/tshirt/tshirt2_2.png',
@@ -62,6 +62,7 @@ const ProductGrid = () => {
             description: 'National Team Jersey',
             price: 45,
             oldPrice: 70,
+            sizes: ['S', 'M', 'L', 'XL'],
             images: [
                 '/Assets/tshirt/tshirt3.png',
                 '/Assets/tshirt/tshirt3_2.png',
@@ -76,6 +77,7 @@ const ProductGrid = () => {
             description: 'National Team Jersey',
             price: 45,
             oldPrice: 70,
+            sizes: ['S', 'M', 'L', 'XL'],
             images: [
                 '/Assets/tshirt/tshirt4.png',
                 '/Assets/tshirt/tshirt4_2.png',
@@ -90,6 +92,7 @@ const ProductGrid = () => {
             description: 'National Team Jersey',
             price: 45,
             oldPrice: 70,
+            sizes: ['S', 'M', 'L', 'XL'],
             images: [
                 '/Assets/tshirt/tshirt5.png',
                 '/Assets/tshirt/tshirt5_2.png',
@@ -104,6 +107,7 @@ const ProductGrid = () => {
             description: 'National Team Jersey',
             price: 45,
             oldPrice: 70,
+            sizes: ['S', 'M', 'L', 'XL'],
             images: [
                 '/Assets/tshirt/tshirt6.png',
                 '/Assets/tshirt/tshirt6_2.png',
@@ -118,6 +122,7 @@ const ProductGrid = () => {
             description: 'National Team Jersey',
             price: 45,
             oldPrice: 70,
+            sizes: ['S', 'M', 'L', 'XL'],
             images: [
                 '/Assets/tshirt/tshirt7.png',
                 '/Assets/tshirt/tshirt7_2.png',
@@ -132,6 +137,7 @@ const ProductGrid = () => {
             description: 'National Team Jersey',
             price: 45,
             oldPrice: 70,
+            sizes: ['S', 'M', 'L', 'XL'],
             images: [
                 '/Assets/tshirt/tshirt8.png',
                 '/Assets/tshirt/tshirt8_2.png',
@@ -141,32 +147,37 @@ const ProductGrid = () => {
         }
     ];
 
-    // OPEN SIZE SELECTION
     const handleProductClick = (product) => {
         const productData = {
             id: product.id,
             name: product.title,
             company: 'National Team',
+            brand: 'National Team',
             price: product.price,
+            new_price: product.price,
             old_price: product.oldPrice,
             img: product.src,
+            image: product.src,
             description: product.description,
+            sizes: product.sizes,
             category: 'men',
-            images: product.images || [product.src]
+            source: 'productgrid',
+            section: 'productgrid',
+            images:
+                Array.isArray(product.images) &&
+                product.images.length > 0
+                    ? product.images
+                    : [product.src].filter(Boolean)
         };
 
         navigate('/size-selection', {
-            state: {
-                product: productData
-            }
+            state: { product: productData }
         });
     };
 
     return (
         <div className={styles.productGridWrapper}>
-
             <div className={styles.wrapper}>
-
                 {products.map((product) => {
                     const discount = getDiscountPercentage(
                         product.oldPrice,
@@ -191,11 +202,7 @@ const ProductGrid = () => {
                             }}
                             aria-label={`View ${product.title} product`}
                         >
-
-                            {/* PRODUCT IMAGE */}
                             <div className={styles.card__imageWrapper}>
-
-                                {/* AUTOMATIC PROMO BADGE */}
                                 {discount > 0 && (
                                     <div className={styles.card__promoBadge}>
                                         <span className={styles.card__promoLabel}>
@@ -214,12 +221,9 @@ const ProductGrid = () => {
                                     alt={product.title}
                                     loading="lazy"
                                 />
-
                             </div>
 
-                            {/* PRODUCT DETAILS */}
                             <div className={styles.card__body}>
-
                                 <h2 className={styles.card__title}>
                                     {product.title}
                                 </h2>
@@ -228,9 +232,7 @@ const ProductGrid = () => {
                                     {product.description}
                                 </p>
 
-                                {/* PRICES */}
                                 <div className={styles.priceContainer}>
-
                                     {product.oldPrice > product.price && (
                                         <span className={styles.oldPrice}>
                                             {product.oldPrice} DH
@@ -240,15 +242,11 @@ const ProductGrid = () => {
                                     <span className={styles.currentPrice}>
                                         {product.price} DH
                                     </span>
-
                                 </div>
-
                             </div>
-
                         </article>
                     );
                 })}
-
             </div>
         </div>
     );
