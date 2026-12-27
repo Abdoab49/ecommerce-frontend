@@ -1,4 +1,9 @@
-import React, { useState, useEffect, useRef, useContext } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useContext
+} from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ShopContext } from '../Context/ShopContext';
 import gsap from 'gsap';
@@ -6,7 +11,6 @@ import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
 import styles from './SizeSelection.module.css';
 import ProductGrid from './ProductGrid';
 
-// ✅ تسجيل GSAP Plugins
 gsap.registerPlugin(MorphSVGPlugin);
 
 const SizeSelection = () => {
@@ -14,29 +18,30 @@ const SizeSelection = () => {
   const navigate = useNavigate();
   const product = location.state?.product || null;
 
+  // خاص ShoeSport يرسل source: 'shoesport'
+  const isShoeSportProduct = product?.source === 'shoesport';
+
   const { addToCart } = useContext(ShopContext);
 
-  const [quantity, setQuantity] = useState(1);
   const [selectedSize, setSelectedSize] = useState('');
   const [isSizeRequired, setIsSizeRequired] = useState(false);
   const [currentImage, setCurrentImage] = useState(0);
-  const [isAdded, setIsAdded] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
   const buttonRef = useRef(null);
   const morphRef = useRef(null);
   const shirtRef = useRef(null);
 
-  // ✅ رجع للصورة الأولى ملي كيتبدل المنتج
+  // رجّع الصورة والمقاس للبداية ملي يتبدل المنتج
   useEffect(() => {
     setCurrentImage(0);
-  }, [product?.id]);
+    setSelectedSize('');
+    setIsSizeRequired(false);
+  }, [product?.id, product?.source, product?.img]);
 
-  // ===== ✅ صور المنتج (men + women + kids) =====
+  // صور المنتجات الأخرى، باقية بنفس المنطق القديم
   const productImages = {
-    // ==========================================
-    // 👔 MEN (1-8)
-    // ==========================================
+    // MEN (1-8)
     1: [
       '/Assets/ShoeStore/tshirt1.png',
       '/Assets/ShoeStore/tshirt2.png',
@@ -78,9 +83,7 @@ const SizeSelection = () => {
       '/Assets/ShoeStore/tshirt2.png'
     ],
 
-    // ==========================================
-    // 👩 WOMEN (9, 10, 13-20)
-    // ==========================================
+    // WOMEN
     9: [
       '/Assets/tshirt/tshirt8.png',
       '/Assets/tshirt/tshirt1.png',
@@ -132,9 +135,7 @@ const SizeSelection = () => {
       '/Assets/tshirt/tshirt3.png'
     ],
 
-    // ==========================================
-    // 🧒 KIDS (11, 12, 21-28)
-    // ==========================================
+    // KIDS
     11: [
       '/Assets/tshirt/tshirt8.png',
       '/Assets/tshirt/tshirt1.png',
@@ -186,9 +187,7 @@ const SizeSelection = () => {
       '/Assets/tshirt/tshirt2.png'
     ],
 
-    // ==========================================
-    // 🆕 NEW TSHIRTS (45-52)
-    // ==========================================
+    // NEW T-SHIRTS (45-52)
     45: [
       '/Assets/tshirt/tshirt1.png',
       '/Assets/tshirt/tshirt1_2.png',
@@ -228,65 +227,145 @@ const SizeSelection = () => {
       '/Assets/tshirt/tshirt8.png',
       '/Assets/tshirt/tshirt8_2.png',
       '/Assets/tshirt/tshirt8_3.png'
-    ],
+    ]
   };
 
-  // ===== PRODUCT DATA with AUTO DISCOUNT =====
+  // بيانات المنتج
   const productData = (() => {
-    // استخرج new_price
-    const newPrice = typeof product?.price === 'string'
-      ? parseFloat(product.price.replace(/[^0-9.]/g, ''))
-      : (typeof product?.price === 'number' ? product.price : 120);
+    const parsedNewPrice =
+      typeof product?.price === 'string'
+        ? parseFloat(product.price.replace(/[^0-9.]/g, ''))
+        : typeof product?.price === 'number'
+          ? product.price
+          : 120;
 
-    // استخرج old_price
+    const newPrice = Number.isFinite(parsedNewPrice)
+      ? parsedNewPrice
+      : 120;
+
     let oldPrice = null;
-    if (typeof product?.old_price === 'number' && product.old_price > 0) {
+
+    if (
+      typeof product?.old_price === 'number' &&
+      product.old_price > 0
+    ) {
       oldPrice = product.old_price;
     } else if (typeof product?.old_price === 'string') {
-      const parsed = parseFloat(product.old_price.replace(/[^0-9.]/g, ''));
-      if (!isNaN(parsed) && parsed > 0) oldPrice = parsed;
+      const parsedOldPrice = parseFloat(
+        product.old_price.replace(/[^0-9.]/g, '')
+      );
+
+      if (Number.isFinite(parsedOldPrice) && parsedOldPrice > 0) {
+        oldPrice = parsedOldPrice;
+      }
     }
 
-    // إلا ما كانتش، استعمل 1.5×
+    // نفس طريقة حساب الثمن القديم الموجودة فالكود الأصلي
     if (!oldPrice || oldPrice <= newPrice) {
       oldPrice = Math.round(newPrice * 1.5);
     }
 
-    // ✅ حساب النسبة بدقة
-    const discountPercent = oldPrice > newPrice
-      ? Math.round(((oldPrice - newPrice) / oldPrice) * 100)
-      : 0;
+    const discountPercent =
+      oldPrice > newPrice
+        ? Math.round(((oldPrice - newPrice) / oldPrice) * 100)
+        : 0;
+
+    const receivedImages =
+      Array.isArray(product?.images) && product.images.length > 0
+        ? product.images.filter(Boolean)
+        : [];
+
+    let images;
+
+    if (isShoeSportProduct) {
+      // ShoeSport يستعمل صورة المنتج اللي توصّلات من ShoeSport
+      images =
+        receivedImages.length > 0
+          ? receivedImages
+          : [product?.img || product?.image].filter(Boolean);
+    } else {
+      // باقي المنتجات كيبقاو على الصور القديمة ديالهم
+      images =
+        receivedImages.length > 0
+          ? receivedImages
+          : productImages[product?.id] || productImages[1];
+    }
+
+    if (!images || images.length === 0) {
+      images = ['/Assets/ShoeStore/tshirt1.png'];
+    }
+
+    const receivedSizes = Array.isArray(product?.sizes)
+      ? product.sizes
+      : typeof product?.sizes === 'string'
+        ? product.sizes
+            .split(',')
+            .map(size => size.trim())
+            .filter(Boolean)
+        : [];
+
+    const sizes =
+      receivedSizes.length > 0
+        ? receivedSizes
+        : ['S', 'M', 'L', 'XL'];
 
     return {
-      id: product?.id || 1,
+      id: product?.id ?? 1,
       name: product?.name || 'NIKE',
-      brand: product?.company || 'YEEZY',
+      brand: product?.company || product?.brand || 'YEEZY',
+      source: product?.source || null,
       price: `${newPrice.toFixed(2)} DH`,
       originalPrice: `${oldPrice.toFixed(2)} DH`,
       discount: discountPercent,
-      description: product?.description || 'Premium quality t-shirt with modern fit. Designed for comfort and style, perfect for everyday wear.',
+      description:
+        product?.description ||
+        'Premium quality t-shirt with modern fit. Designed for comfort and style, perfect for everyday wear.',
       maxQuantity: Infinity,
-      // ✅ sizes — kat7ewel string l array automatique
-      sizes: Array.isArray(product?.sizes)
-        ? product.sizes
-        : (typeof product?.sizes === 'string'
-            ? product.sizes.split(',').map(s => s.trim())
-            : ['S', 'M', 'L', 'XL']),
-      // ✅ category — mn product
-      category: product?.category || 'T-Shirts',
+      sizes,
+      category: isShoeSportProduct
+        ? 'shoesport'
+        : product?.category || 'T-Shirts',
       new_price: newPrice,
       old_price: oldPrice,
-      image: product?.img || '/Assets/ShoeStore/tshirt1.png',
-      images: product?.images || productImages[product?.id] || productImages[1],
+      image:
+        product?.img ||
+        product?.image ||
+        images[0] ||
+        '/Assets/ShoeStore/tshirt1.png',
+      images
     };
   })();
 
-  // ===== RELATED PRODUCTS =====
+  // منتجات ShoeStore المرتبطة
   const relatedProducts = [
-    { id: 2, name: 'T-shirt football', price: '150 DH', img: '/Assets/ShoeStore/tshirt2.png', company: 'YEEZY' },
-    { id: 3, name: 'T-shirt basketball', price: '120 DH', img: '/Assets/ShoeStore/tshirt3.png', company: 'YEEZY' },
-    { id: 4, name: 'T-shirt football', price: '120 DH', img: '/Assets/ShoeStore/tshirt4.png', company: 'YEEZY' },
-    { id: 5, name: 'T-shirt football', price: '120 DH', img: '/Assets/ShoeStore/tshirt5.png', company: 'YEEZY' },
+    {
+      id: 2,
+      name: 'T-shirt football',
+      price: '150 DH',
+      img: '/Assets/ShoeStore/tshirt2.png',
+      company: 'YEEZY'
+    },
+    {
+      id: 3,
+      name: 'T-shirt basketball',
+      price: '120 DH',
+      img: '/Assets/ShoeStore/tshirt3.png',
+      company: 'YEEZY'
+    },
+    {
+      id: 4,
+      name: 'T-shirt football',
+      price: '120 DH',
+      img: '/Assets/ShoeStore/tshirt4.png',
+      company: 'YEEZY'
+    },
+    {
+      id: 5,
+      name: 'T-shirt football',
+      price: '120 DH',
+      img: '/Assets/ShoeStore/tshirt5.png',
+      company: 'YEEZY'
+    }
   ];
 
   const handleSizeSelect = (size) => {
@@ -294,7 +373,7 @@ const SizeSelection = () => {
     setIsSizeRequired(false);
   };
 
-  // ===== ADD TO CART WITH ANIMATION =====
+  // إضافة المنتج للسلة من بعد اختيار المقاس
   const handleAddToCart = () => {
     if (!selectedSize) {
       setIsSizeRequired(true);
@@ -303,145 +382,174 @@ const SizeSelection = () => {
 
     if (isAnimating) return;
 
-    setIsAnimating(true);
-    setIsAdded(true);
-
     const button = buttonRef.current;
+
     if (!button) return;
 
+    setIsAnimating(true);
     button.classList.add('active');
 
-    // ✅ Ghir hadi — ShopContext kaydir localStorage automatique
+    // كيزيد المنتج للسلة من خلال ShopContext
     addToCart(productData.id, selectedSize, productData);
 
     const morph = button.querySelector(`.${styles.morph} path`);
-    const shirt = button.querySelectorAll(`.${styles.shirt} svg > path`);
+    const shirt = button.querySelectorAll(
+      `.${styles.shirt} svg > path`
+    );
 
     if (morph && shirt.length > 0) {
       try {
         gsap.to(button, {
-          keyframes: [{
-            '--background-scale': .97,
-            duration: .15
-          }, {
-            '--background-scale': 1,
-            delay: .125,
-            duration: 1.2,
-            ease: 'elastic.out(1, .6)'
-          }]
+          keyframes: [
+            {
+              '--background-scale': 0.97,
+              duration: 0.15
+            },
+            {
+              '--background-scale': 1,
+              delay: 0.125,
+              duration: 1.2,
+              ease: 'elastic.out(1, .6)'
+            }
+          ]
         });
 
         gsap.to(button, {
-          keyframes: [{
-            '--shirt-scale': 1,
-            '--shirt-y': '-42px',
-            '--cart-x': '0px',
-            '--cart-scale': 1,
-            duration: .4,
-            ease: 'power1.in'
-          }, {
-            '--shirt-y': '-40px',
-            duration: .3
-          }, {
-            '--shirt-y': '16px',
-            '--shirt-scale': .9,
-            duration: .25,
-            ease: 'none'
-          }, {
-            '--shirt-scale': 0,
-            duration: .3,
-            ease: 'none'
-          }]
+          keyframes: [
+            {
+              '--shirt-scale': 1,
+              '--shirt-y': '-42px',
+              '--cart-x': '0px',
+              '--cart-scale': 1,
+              duration: 0.4,
+              ease: 'power1.in'
+            },
+            {
+              '--shirt-y': '-40px',
+              duration: 0.3
+            },
+            {
+              '--shirt-y': '16px',
+              '--shirt-scale': 0.9,
+              duration: 0.25,
+              ease: 'none'
+            },
+            {
+              '--shirt-scale': 0,
+              duration: 0.3,
+              ease: 'none'
+            }
+          ]
         });
 
         gsap.to(button, {
           '--shirt-second-y': '0px',
-          delay: .835,
-          duration: .12
+          delay: 0.835,
+          duration: 0.12
         });
 
         gsap.to(button, {
-          keyframes: [{
-            '--cart-clip': '12px',
-            '--cart-clip-x': '3px',
-            delay: .9,
-            duration: .06
-          }, {
-            '--cart-y': '2px',
-            duration: .1
-          }, {
-            '--cart-tick-offset': '0px',
-            '--cart-y': '0px',
-            duration: .2
-          }, {
-            '--cart-x': '52px',
-            '--cart-rotate': '-15deg',
-            duration: .2
-          }, {
-            '--cart-x': '104px',
-            '--cart-rotate': '0deg',
-            duration: .2,
-            onComplete: () => {
-              button.style.overflow = 'hidden';
-              button.style.setProperty('--text-o', 0);
-              button.style.setProperty('--text-x', '0px');
-              button.style.setProperty('--cart-x', '-104px');
+          keyframes: [
+            {
+              '--cart-clip': '12px',
+              '--cart-clip-x': '3px',
+              delay: 0.9,
+              duration: 0.06
+            },
+            {
+              '--cart-y': '2px',
+              duration: 0.1
+            },
+            {
+              '--cart-tick-offset': '0px',
+              '--cart-y': '0px',
+              duration: 0.2
+            },
+            {
+              '--cart-x': '52px',
+              '--cart-rotate': '-15deg',
+              duration: 0.2
+            },
+            {
+              '--cart-x': '104px',
+              '--cart-rotate': '0deg',
+              duration: 0.2,
+              onComplete: () => {
+                button.style.overflow = 'hidden';
+                button.style.setProperty('--text-o', 0);
+                button.style.setProperty('--text-x', '0px');
+                button.style.setProperty('--cart-x', '-104px');
+              }
+            },
+            {
+              '--text-o': 1,
+              '--text-x': '12px',
+              '--cart-x': '-48px',
+              '--cart-scale': 0.75,
+              duration: 0.25,
+              onComplete: () => {
+                button.classList.remove('active');
+                setIsAnimating(false);
+                navigate('/cart');
+              }
             }
-          }, {
-            '--text-o': 1,
-            '--text-x': '12px',
-            '--cart-x': '-48px',
-            '--cart-scale': .75,
-            duration: .25,
-            onComplete: () => {
-              button.classList.remove('active');
-              setIsAnimating(false);
-              setIsAdded(false);
-              navigate('/cart');
-            }
-          }]
+          ]
         });
 
         gsap.to(button, {
-          keyframes: [{
-            '--text-o': 0,
-            duration: .3
-          }]
+          keyframes: [
+            {
+              '--text-o': 0,
+              duration: 0.3
+            }
+          ]
         });
 
         gsap.to(morph, {
-          keyframes: [{
-            morphSVG: 'M0 12C6 12 20 10 32 0C43.9024 9.99999 58 12 64 12V13H0V12Z',
-            duration: .25,
-            ease: 'power1.out'
-          }, {
-            morphSVG: 'M0 12C6 12 17 12 32 12C47.9024 12 58 12 64 12V13H0V12Z',
-            duration: .15,
-            ease: 'none'
-          }]
+          keyframes: [
+            {
+              morphSVG:
+                'M0 12C6 12 20 10 32 0C43.9024 9.99999 58 12 64 12V13H0V12Z',
+              duration: 0.25,
+              ease: 'power1.out'
+            },
+            {
+              morphSVG:
+                'M0 12C6 12 17 12 32 12C47.9024 12 58 12 64 12V13H0V12Z',
+              duration: 0.15,
+              ease: 'none'
+            }
+          ]
         });
 
         gsap.to(shirt, {
-          keyframes: [{
-            morphSVG: 'M4.99997 3L8.99997 1.5C8.99997 1.5 10.6901 3 12 3C13.3098 3 15 1.5 15 1.5L19 3L23.5 8L20.5 11L19 9.5L18 22.5C18 22.5 14 21.5 12 21.5C10 21.5 5.99997 22.5 5.99997 22.5L4.99997 9.5L3.5 11L0.5 8L4.99997 3Z',
-            duration: .25,
-            delay: .25
-          }, {
-            morphSVG: 'M4.99997 3L8.99997 1.5C8.99997 1.5 10.6901 3 12 3C13.3098 3 15 1.5 15 1.5L19 3L23.5 8L20.5 11L19 9.5L18.5 22.5C18.5 22.5 13.5 22.5 12 22.5C10.5 22.5 5.5 22.5 5.5 22.5L4.99997 9.5L3.5 11L0.5 8L4.99997 3Z',
-            duration: .85,
-            ease: 'elastic.out(1, .5)'
-          }, {
-            morphSVG: 'M4.99997 3L8.99997 1.5C8.99997 1.5 10.6901 3 12 3C13.3098 3 15 1.5 15 1.5L19 3L22.5 8L19.5 10.5L19 9.5L17.1781 18.6093C17.062 19.1901 16.778 19.7249 16.3351 20.1181C15.4265 20.925 13.7133 22.3147 12 23C10.2868 22.3147 8.57355 20.925 7.66487 20.1181C7.22198 19.7249 6.93798 19.1901 6.82183 18.6093L4.99997 9.5L4.5 10.5L1.5 8L4.99997 3Z',
-            duration: 0,
-            delay: 1.25
-          }]
+          keyframes: [
+            {
+              morphSVG:
+                'M4.99997 3L8.99997 1.5C8.99997 1.5 10.6901 3 12 3C13.3098 3 15 1.5 15 1.5L19 3L23.5 8L20.5 11L19 9.5L18 22.5C18 22.5 14 21.5 12 21.5C10 21.5 5.99997 22.5 5.99997 22.5L4.99997 9.5L3.5 11L0.5 8L4.99997 3Z',
+              duration: 0.25,
+              delay: 0.25
+            },
+            {
+              morphSVG:
+                'M4.99997 3L8.99997 1.5C8.99997 1.5 10.6901 3 12 3C13.3098 3 15 1.5 15 1.5L19 3L23.5 8L20.5 11L19 9.5L18.5 22.5C18.5 22.5 13.5 22.5 12 22.5C10.5 22.5 5.5 22.5 5.5 22.5L4.99997 9.5L3.5 11L0.5 8L4.99997 3Z',
+              duration: 0.85,
+              ease: 'elastic.out(1, .5)'
+            },
+            {
+              morphSVG:
+                'M4.99997 3L8.99997 1.5C8.99997 1.5 10.6901 3 12 3C13.3098 3 15 1.5 15 1.5L19 3L22.5 8L19.5 10.5L19 9.5L17.1781 18.6093C17.062 19.1901 16.778 19.7249 16.3351 20.1181C15.4265 20.925 13.7133 22.3147 12 23C10.2868 22.3147 8.57355 20.925 7.66487 20.1181C7.22198 19.7249 6.93798 19.1901 6.82183 18.6093L4.99997 9.5L4.5 10.5L1.5 8L4.99997 3Z',
+              duration: 0,
+              delay: 1.25
+            }
+          ]
         });
       } catch (error) {
         console.log('GSAP Animation error:', error);
+
         setTimeout(() => {
           button.classList.remove('active');
           setIsAnimating(false);
-          setIsAdded(false);
           navigate('/cart');
         }, 1500);
       }
@@ -449,34 +557,39 @@ const SizeSelection = () => {
       setTimeout(() => {
         button.classList.remove('active');
         setIsAnimating(false);
-        setIsAdded(false);
         navigate('/cart');
       }, 1500);
     }
   };
 
-  // ===== التنقل بين الصور =====
   const goToImage = (index) => {
     setCurrentImage(index);
   };
 
   const nextImage = () => {
-    setCurrentImage((prev) => (prev + 1) % productData.images.length);
+    setCurrentImage(
+      previous => (previous + 1) % productData.images.length
+    );
   };
 
   const prevImage = () => {
-    setCurrentImage((prev) => (prev - 1 + productData.images.length) % productData.images.length);
+    setCurrentImage(
+      previous =>
+        (previous - 1 + productData.images.length) %
+        productData.images.length
+    );
   };
 
-  const goToProduct = (p) => {
-    navigate('/size-selection', { state: { product: p } });
+  const goToProduct = (relatedProduct) => {
+    navigate('/size-selection', {
+      state: { product: relatedProduct }
+    });
   };
 
   return (
     <div className={styles.container}>
       <div className={styles.productWrapper}>
-
-        {/* ===== PRODUCT IMAGE ===== */}
+        {/* PRODUCT IMAGE */}
         <div className={styles.imageSection}>
           <div className={styles.imageFrame}>
             <img
@@ -485,11 +598,24 @@ const SizeSelection = () => {
               className={styles.productImage}
             />
 
-            {/* ✅ أزرار التنقل بين الصور */}
             {productData.images.length > 1 && (
               <>
-                <button className={styles.prevBtn} onClick={prevImage}>‹</button>
-                <button className={styles.nextBtn} onClick={nextImage}>›</button>
+                <button
+                  type="button"
+                  className={styles.prevBtn}
+                  onClick={prevImage}
+                >
+                  ‹
+                </button>
+
+                <button
+                  type="button"
+                  className={styles.nextBtn}
+                  onClick={nextImage}
+                >
+                  ›
+                </button>
+
                 <div className={styles.imageCounter}>
                   {currentImage + 1} / {productData.images.length}
                 </div>
@@ -497,12 +623,14 @@ const SizeSelection = () => {
             )}
           </div>
 
-          {/* ===== THUMBNAILS ===== */}
+          {/* THUMBNAILS */}
           <div className={styles.thumbnails}>
             {productData.images.slice(0, 6).map((img, index) => (
               <div
-                key={index}
-                className={`${styles.thumbnail} ${currentImage === index ? styles.active : ''}`}
+                key={`${img}-${index}`}
+                className={`${styles.thumbnail} ${
+                  currentImage === index ? styles.active : ''
+                }`}
                 onClick={() => goToImage(index)}
               >
                 <img src={img} alt={`thumb ${index + 1}`} />
@@ -511,57 +639,89 @@ const SizeSelection = () => {
           </div>
         </div>
 
-        {/* ===== PRODUCT INFO ===== */}
+        {/* PRODUCT INFO */}
         <div className={styles.infoSection}>
           <p className={styles.brand}>{productData.brand}</p>
           <h1 className={styles.title}>{productData.name}</h1>
-          <p className={styles.subtitle}>{productData.name} T-Shirt</p>
+          <p className={styles.subtitle}>
+            {productData.name} T-Shirt
+          </p>
 
           <div className={styles.priceRow}>
-            <span className={styles.currentPrice}>{productData.price}</span>
+            <span className={styles.currentPrice}>
+              {productData.price}
+            </span>
+
             {productData.discount > 0 && (
               <>
-                <span className={styles.originalPrice}>{productData.originalPrice}</span>
-                <span className={styles.discount}>{productData.discount}%</span>
+                <span className={styles.originalPrice}>
+                  {productData.originalPrice}
+                </span>
+                <span className={styles.discount}>
+                  {productData.discount}%
+                </span>
               </>
             )}
           </div>
-          <p className={styles.taxInfo}>incl. of taxes</p>
-          <p className={styles.dutyInfo}>(Also includes all applicable duties)</p>
 
+          <p className={styles.taxInfo}>incl. of taxes</p>
+          <p className={styles.dutyInfo}>
+            (Also includes all applicable duties)
+          </p>
+
+          {/* SIZE SELECTION */}
           <div className={styles.sizeSection}>
             <p className={styles.sizeLabel}>Size Select</p>
+
             <div className={styles.sizeOptions}>
-              {productData.sizes.map((size) => (
+              {productData.sizes.map(size => (
                 <button
                   key={size}
-                  className={`${styles.sizeBtn} ${selectedSize === size ? styles.active : ''}`}
+                  type="button"
+                  className={`${styles.sizeBtn} ${
+                    selectedSize === size ? styles.active : ''
+                  }`}
                   onClick={() => handleSizeSelect(size)}
                 >
                   {size}
                 </button>
               ))}
             </div>
+
             {isSizeRequired && (
-              <p className={styles.errorMsg}>Size selection is required</p>
+              <p className={styles.errorMsg}>
+                Size selection is required
+              </p>
             )}
           </div>
 
-          {/* ===== ADD TO CART BUTTON ===== */}
+          {/* ADD TO CART */}
           <div className={styles.cartRow}>
             <button
               ref={buttonRef}
-              className={`${styles.addToCart} ${isAnimating ? styles.active : ''}`}
+              type="button"
+              className={`${styles.addToCart} ${
+                isAnimating ? styles.active : ''
+              }`}
               onClick={handleAddToCart}
               disabled={isAnimating}
             >
               <span>Add to cart</span>
+
               <svg className={styles.morph} viewBox="0 0 64 13">
-                <path ref={morphRef} d="M0 12C6 12 17 12 32 12C47.9024 12 58 12 64 12V13H0V12Z" />
+                <path
+                  ref={morphRef}
+                  d="M0 12C6 12 17 12 32 12C47.9024 12 58 12 64 12V13H0V12Z"
+                />
               </svg>
+
               <div className={styles.shirt}>
                 <svg className={styles.first} viewBox="0 0 24 24">
-                  <path ref={shirtRef} d="M4.99997 3L8.99997 1.5C8.99997 1.5 10.6901 3 12 3C13.3098 3 15 1.5 15 1.5L19 3L22.5 8L19.5 10.5L19 9.5L17.1781 18.6093C17.062 19.1901 16.778 19.7249 16.3351 20.1181C15.4265 20.925 13.7133 22.3147 12 23C10.2868 22.3147 8.57355 20.925 7.66487 20.1181C7.22198 19.7249 6.93798 19.1901 6.82183 18.6093L4.99997 9.5L4.5 10.5L1.5 8L4.99997 3Z" />
+                  <path
+                    ref={shirtRef}
+                    d="M4.99997 3L8.99997 1.5C8.99997 1.5 10.6901 3 12 3C13.3098 3 15 1.5 15 1.5L19 3L22.5 8L19.5 10.5L19 9.5L17.1781 18.6093C17.062 19.1901 16.778 19.7249 16.3351 20.1181C15.4265 20.925 13.7133 22.3147 12 23C10.2868 22.3147 8.57355 20.925 7.66487 20.1181C7.22198 19.7249 6.93798 19.1901 6.82183 18.6093L4.99997 9.5L4.5 10.5L1.5 8L4.99997 3Z"
+                  />
+
                   <g>
                     <path d="M16.3516 9.65383H14.3484V7.83652H14.1742V9.8269H16.5258V7.83652H16.3516V9.65383Z" />
                     <path d="M14.5225 6.01934V7.66357H14.6967V7.4905H14.8186V7.66357H14.9928V6.01934H14.8186V7.31742H14.6967V6.01934H14.5225Z" />
@@ -574,8 +734,10 @@ const SizeSelection = () => {
                     <path d="M15.411 9.30763H15.2891V8.00956H15.411V9.30763ZM15.1149 9.48071H15.5852V7.83648H15.1149V9.48071Z" />
                   </g>
                 </svg>
+
                 <svg className={styles.second} viewBox="0 0 24 24">
                   <path d="M4.99997 3L8.99997 1.5C8.99997 1.5 10.6901 3 12 3C13.3098 3 15 1.5 15 1.5L19 3L22.5 8L19.5 10.5L19 9.5L17.1781 18.6093C17.062 19.1901 16.778 19.7249 16.3351 20.1181C15.4265 20.925 13.7133 22.3147 12 23C10.2868 22.3147 8.57355 20.925 7.66487 20.1181C7.22198 19.7249 6.93798 19.1901 6.82183 18.6093L4.99997 9.5L4.5 10.5L1.5 8L4.99997 3Z" />
+
                   <g>
                     <path d="M16.3516 9.65383H14.3484V7.83652H14.1742V9.8269H16.5258V7.83652H16.3516V9.65383Z" />
                     <path d="M14.5225 6.01934V7.66357H14.6967V7.4905H14.8186V7.66357H14.9928V6.01934H14.8186V7.31742H14.6967V6.01934H14.5225Z" />
@@ -589,51 +751,86 @@ const SizeSelection = () => {
                   </g>
                 </svg>
               </div>
+
               <div className={styles.cart}>
                 <svg viewBox="0 0 36 26">
-                  <path d="M1 2.5H6L10 18.5H25.5L28.5 7.5L7.5 7.5" className={styles.shape} />
-                  <path d="M11.5 25C12.6046 25 13.5 24.1046 13.5 23C13.5 21.8954 12.6046 21 11.5 21C10.3954 21 9.5 21.8954 9.5 23C9.5 24.1046 10.3954 25 11.5 25Z" className={styles.wheel} />
-                  <path d="M24 25C25.1046 25 26 24.1046 26 23C26 21.8954 25.1046 21 24 21C22.8954 21 22 21.8954 22 23C22 24.1046 22.8954 25 24 25Z" className={styles.wheel} />
-                  <path d="M14.5 13.5L16.5 15.5L21.5 10.5" className={styles.tick} />
+                  <path
+                    d="M1 2.5H6L10 18.5H25.5L28.5 7.5L7.5 7.5"
+                    className={styles.shape}
+                  />
+                  <path
+                    d="M11.5 25C12.6046 25 13.5 24.1046 13.5 23C13.5 21.8954 12.6046 21 11.5 21C10.3954 21 9.5 21.8954 9.5 23C9.5 24.1046 10.3954 25 11.5 25Z"
+                    className={styles.wheel}
+                  />
+                  <path
+                    d="M24 25C25.1046 25 26 24.1046 26 23C26 21.8954 25.1046 21 24 21C22.8954 21 22 21.8954 22 23C22 24.1046 22.8954 25 24 25Z"
+                    className={styles.wheel}
+                  />
+                  <path
+                    d="M14.5 13.5L16.5 15.5L21.5 10.5"
+                    className={styles.tick}
+                  />
                 </svg>
               </div>
             </button>
           </div>
         </div>
-
       </div>
 
-      {/* ===== RELATED PRODUCTS ===== */}
-      <div className={styles.relatedSection}>
-        <h2 className={styles.relatedTitle}>You Might Also Like</h2>
-        <div className={styles.relatedGrid}>
-          {relatedProducts.map((p) => (
-            <div
-              key={p.id}
-              className={styles.relatedCard}
-              onClick={() => goToProduct(p)}
-            >
-              <div className={styles.relatedImage}>
-                <img src={p.img} alt={p.name} />
-              </div>
-              <div className={styles.relatedInfo}>
-                <h3 className={styles.relatedName}>{p.name}</h3>
-                <p className={styles.relatedBrand}>{p.company}</p>
-                <span className={styles.relatedPrice}>{p.price}</span>
-                <button className={styles.relatedBtn}>View Product</button>
-              </div>
+      {/* ShoeStore products ما يبانوش ملي المنتج جاي من ShoeSport */}
+      {!isShoeSportProduct && (
+        <>
+          <div className={styles.relatedSection}>
+            <h2 className={styles.relatedTitle}>
+              You Might Also Like
+            </h2>
+
+            <div className={styles.relatedGrid}>
+              {relatedProducts.map(relatedProduct => (
+                <div
+                  key={relatedProduct.id}
+                  className={styles.relatedCard}
+                  onClick={() => goToProduct(relatedProduct)}
+                >
+                  <div className={styles.relatedImage}>
+                    <img
+                      src={relatedProduct.img}
+                      alt={relatedProduct.name}
+                    />
+                  </div>
+
+                  <div className={styles.relatedInfo}>
+                    <h3 className={styles.relatedName}>
+                      {relatedProduct.name}
+                    </h3>
+
+                    <p className={styles.relatedBrand}>
+                      {relatedProduct.company}
+                    </p>
+
+                    <span className={styles.relatedPrice}>
+                      {relatedProduct.price}
+                    </span>
+
+                    <button
+                      type="button"
+                      className={styles.relatedBtn}
+                    >
+                      View Product
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
 
-      {/* ===== ✅ إضافة ProductGrid هنا ===== */}
-      <div className={styles.productGridSection}>
-        <ProductGrid />
-      </div>
-
+          <div className={styles.productGridSection}>
+            <ProductGrid />
+          </div>
+        </>
+      )}
     </div>
   );
 };
 
-export default SizeSelection; 
+export default SizeSelection;
