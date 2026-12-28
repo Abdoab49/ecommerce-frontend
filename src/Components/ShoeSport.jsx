@@ -5,12 +5,17 @@ import './ShoeStore.css';
 const ShoeSport = ({ sortOption = 'default' }) => {
     const navigate = useNavigate();
 
-    // الأثمنة مكتوبة مباشرة هنا فـ ShoeSport
+    // كل منتج عندو 3 صور: الصورة الرئيسية وجوج صور إضافية
     const products = [
         {
             id: 1,
             name: 'Real Madrid',
             img: '/Assets/ShoeStore/sport1.png',
+            images: [
+                '/Assets/ShoeStore/sport1.png',
+                '/Assets/ShoeStore/sport1_2.png',
+                '/Assets/ShoeStore/sport1_3.png'
+            ],
             sizes: 'S, M, L, XL',
             company: 'ADIDAS',
             price: 250,
@@ -20,6 +25,11 @@ const ShoeSport = ({ sortOption = 'default' }) => {
             id: 2,
             name: 'T-Shirt Football Pro',
             img: '/Assets/ShoeStore/tshirt2.png',
+            images: [
+                '/Assets/ShoeStore/tshirt2.png',
+                '/Assets/ShoeStore/tshirt2_2.png',
+                '/Assets/ShoeStore/tshirt2_3.png'
+            ],
             sizes: 'S, M, L, XL',
             company: 'YEEZY',
             price: 180,
@@ -29,6 +39,11 @@ const ShoeSport = ({ sortOption = 'default' }) => {
             id: 3,
             name: 'T-Shirt Basketball Elite',
             img: '/Assets/ShoeStore/tshirt3.png',
+            images: [
+                '/Assets/ShoeStore/tshirt3.png',
+                '/Assets/ShoeStore/tshirt3_2.png',
+                '/Assets/ShoeStore/tshirt3_3.png'
+            ],
             sizes: 'S, M, L, XL',
             company: 'YEEZY',
             price: 170,
@@ -38,6 +53,11 @@ const ShoeSport = ({ sortOption = 'default' }) => {
             id: 4,
             name: 'T-Shirt Football Classic',
             img: '/Assets/ShoeStore/tshirt4.png',
+            images: [
+                '/Assets/ShoeStore/tshirt4.png',
+                '/Assets/ShoeStore/tshirt4_2.png',
+                '/Assets/ShoeStore/tshirt4_3.png'
+            ],
             sizes: 'S, M, L, XL',
             company: 'YEEZY',
             price: 160,
@@ -47,6 +67,11 @@ const ShoeSport = ({ sortOption = 'default' }) => {
             id: 5,
             name: 'T-Shirt Football Vintage',
             img: '/Assets/ShoeStore/tshirt5.png',
+            images: [
+                '/Assets/ShoeStore/tshirt5.png',
+                '/Assets/ShoeStore/tshirt5_2.png',
+                '/Assets/ShoeStore/tshirt5_3.png'
+            ],
             sizes: 'S, M, L, XL',
             company: 'YEEZY',
             price: 150,
@@ -56,6 +81,11 @@ const ShoeSport = ({ sortOption = 'default' }) => {
             id: 6,
             name: 'T-Shirt Football Premium',
             img: '/Assets/ShoeStore/tshirt6.png',
+            images: [
+                '/Assets/ShoeStore/tshirt6.png',
+                '/Assets/ShoeStore/tshirt6_2.png',
+                '/Assets/ShoeStore/tshirt6_3.png'
+            ],
             sizes: 'S, M, L, XL',
             company: 'YEEZY',
             price: 190,
@@ -65,6 +95,11 @@ const ShoeSport = ({ sortOption = 'default' }) => {
             id: 7,
             name: 'T-Shirt Basketball Legend',
             img: '/Assets/ShoeStore/tshirt7.png',
+            images: [
+                '/Assets/ShoeStore/tshirt7.png',
+                '/Assets/ShoeStore/tshirt7_2.png',
+                '/Assets/ShoeStore/tshirt7_3.png'
+            ],
             sizes: 'S, M, L, XL',
             company: 'YEEZY',
             price: 180,
@@ -74,6 +109,11 @@ const ShoeSport = ({ sortOption = 'default' }) => {
             id: 8,
             name: 'T-Shirt Football Limited',
             img: '/Assets/ShoeStore/tshirt8.png',
+            images: [
+                '/Assets/ShoeStore/tshirt8.png',
+                '/Assets/ShoeStore/tshirt8_2.png',
+                '/Assets/ShoeStore/tshirt8_3.png'
+            ],
             sizes: 'S, M, L, XL',
             company: 'YEEZY',
             price: 175,
@@ -96,16 +136,18 @@ const ShoeSport = ({ sortOption = 'default' }) => {
         );
     };
 
-    // فتح صفحة اختيار المقاس وتمرير الثمن والصورة
+    // تمرير الصور الثلاثة والثمن لـ SizeSelection
     const goToSizeSelection = (product) => {
-        const mainImage = product.img || product.image || '';
-
         const images = [
-            ...new Set([
-                mainImage,
-                ...(Array.isArray(product.images) ? product.images : [])
-            ].filter(Boolean))
-        ];
+            ...new Set(
+                [
+                    product.img,
+                    ...(Array.isArray(product.images)
+                        ? product.images
+                        : [])
+                ].filter(Boolean)
+            )
+        ].slice(0, 3);
 
         navigate('/size-selection', {
             state: {
@@ -114,7 +156,8 @@ const ShoeSport = ({ sortOption = 'default' }) => {
                     source: 'shoesport',
                     section: 'shoesport',
                     category: 'shoesport',
-                    image: mainImage,
+                    image: images[0] || product.img,
+                    img: images[0] || product.img,
                     images
                 }
             }
