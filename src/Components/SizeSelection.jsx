@@ -203,7 +203,6 @@ const productImages = {
   ]
 };
 
-// يقرأ مسار الصورة، سواء كان string أو object
 const getImageUrl = (image) => {
   if (typeof image === 'string') {
     return image.trim();
@@ -265,7 +264,6 @@ const SizeSelection = () => {
   const morphRef = useRef(null);
   const shirtRef = useRef(null);
 
-  // Reset الصورة والمقاس ملي يتبدل المنتج
   useEffect(() => {
     setCurrentImage(0);
     setSelectedSize('');
@@ -280,7 +278,6 @@ const SizeSelection = () => {
     product?.originalImage
   ]);
 
-  // معلومات المنتج والصور
   const productData = (() => {
     const rawNewPrice =
       product?.price ??
@@ -342,7 +339,6 @@ const SizeSelection = () => {
       getImageUrl(product?.img) ||
       getImageUrl(product?.image);
 
-    // الصورة الأصلية أوضح إذا كانت ممرّرة مع المنتج
     const productMainImage =
       explicitOriginalImage ||
       originalImages[0] ||
@@ -415,7 +411,7 @@ const SizeSelection = () => {
     };
   })();
 
-  // قفل scroll ديال الصفحة وفعّل keyboard controls ملي fullscreen محلول
+  // Fullscreen: قفل scroll ودعم Escape وأسهم التنقل
   useEffect(() => {
     if (!isFullscreen) return undefined;
 
@@ -468,7 +464,6 @@ const SizeSelection = () => {
     setIsZoomed((previous) => !previous);
   };
 
-  // منتجات ShoeStore المرتبطة
   const relatedProducts = [
     {
       id: 2,
@@ -945,7 +940,7 @@ const SizeSelection = () => {
         </div>
       </div>
 
-      {/* ShoeStore related products */}
+      {/* Related products و ProductGrid ما كيبانوش مع ShoeSport */}
       {!isShoeSportProduct && (
         <>
           <div className={styles.relatedSection}>
@@ -1067,13 +1062,24 @@ const SizeSelection = () => {
             />
           </div>
 
+          {/* زر العدسة المكبرة */}
           <button
             type="button"
             className={styles.lightboxZoom}
             onClick={toggleZoom}
             aria-label={isZoomed ? 'Zoom out' : 'Zoom in'}
+            title={isZoomed ? 'Zoom out' : 'Zoom in'}
           >
-            {isZoomed ? '− Zoom out' : '+ Zoom in'}
+            <svg
+              className={styles.lightboxZoomIcon}
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m15.5 15.5 5 5" />
+              <path d="M8 10.5h5" />
+              {!isZoomed && <path d="M10.5 8v5" />}
+            </svg>
           </button>
 
           {productData.images.length > 1 && (
