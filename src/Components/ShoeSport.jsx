@@ -13,8 +13,8 @@ const ShoeSport = ({ sortOption = 'default' }) => {
             img: '/Assets/ShoeStore/sport1.png',
             images: [
                 '/Assets/ShoeStore/sport1.png',
-                '/Assets/ShoeStore/sport1_2.png',
-                '/Assets/ShoeStore/sport1_3.png'
+                '/Assets/ShoeStore/sport2.png',
+                '/Assets/ShoeStore/sport3.png'
             ],
             sizes: 'S, M, L, XL',
             company: 'ADIDAS',
