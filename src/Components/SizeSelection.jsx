@@ -14,7 +14,7 @@ import ProductGrid from './ProductGrid';
 gsap.registerPlugin(MorphSVGPlugin);
 
 const productImages = {
-  // MEN (1-8)
+  // MEN
   1: [
     '/Assets/ShoeStore/tshirt1.png',
     '/Assets/ShoeStore/tshirt2.png',
@@ -160,7 +160,7 @@ const productImages = {
     '/Assets/tshirt/tshirt2.png'
   ],
 
-  // NEW T-SHIRTS (45-52)
+  // NEW T-SHIRTS
   45: [
     '/Assets/tshirt/tshirt1.png',
     '/Assets/tshirt/tshirt1_2.png',
@@ -203,7 +203,7 @@ const productImages = {
   ]
 };
 
-// كياخذ الصورة الأصلية من object ولا المسار العادي من string
+// يقرأ مسار الصورة، سواء كان string أو object
 const getImageUrl = (image) => {
   if (typeof image === 'string') {
     return image.trim();
@@ -235,9 +235,7 @@ const getImageList = (value) => {
     return imageUrl ? [imageUrl] : [];
   }
 
-  return value
-    .map(getImageUrl)
-    .filter(Boolean);
+  return value.map(getImageUrl).filter(Boolean);
 };
 
 const uniqueImages = (images) => [
@@ -260,15 +258,20 @@ const SizeSelection = () => {
   const [isSizeRequired, setIsSizeRequired] = useState(false);
   const [currentImage, setCurrentImage] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isZoomed, setIsZoomed] = useState(false);
 
   const buttonRef = useRef(null);
   const morphRef = useRef(null);
   const shirtRef = useRef(null);
 
+  // Reset الصورة والمقاس ملي يتبدل المنتج
   useEffect(() => {
     setCurrentImage(0);
     setSelectedSize('');
     setIsSizeRequired(false);
+    setIsFullscreen(false);
+    setIsZoomed(false);
   }, [
     product?.id,
     product?.source,
@@ -277,7 +280,7 @@ const SizeSelection = () => {
     product?.originalImage
   ]);
 
-  // تجهيز الثمن، المقاسات، والصور ديال المنتج
+  // معلومات المنتج والصور
   const productData = (() => {
     const rawNewPrice =
       product?.price ??
@@ -323,7 +326,6 @@ const SizeSelection = () => {
           )
         : 0;
 
-    // الصور اللي مخصصة تكون أصلية / بجودة عالية
     const originalImages = getImageList(product?.originalImages);
     const highResolutionImages = getImageList(
       product?.highResolutionImages
@@ -340,7 +342,7 @@ const SizeSelection = () => {
       getImageUrl(product?.img) ||
       getImageUrl(product?.image);
 
-    // ترتيب الأولوية: الأصلية، عالية الجودة، صور المنتج، ثم صورة الكارت
+    // الصورة الأصلية أوضح إذا كانت ممرّرة مع المنتج
     const productMainImage =
       explicitOriginalImage ||
       originalImages[0] ||
@@ -378,7 +380,7 @@ const SizeSelection = () => {
       : typeof product?.sizes === 'string'
         ? product.sizes
             .split(',')
-            .map(size => size.trim())
+            .map((size) => size.trim())
             .filter(Boolean)
         : [];
 
@@ -412,6 +414,59 @@ const SizeSelection = () => {
       images
     };
   })();
+
+  // قفل scroll ديال الصفحة وفعّل keyboard controls ملي fullscreen محلول
+  useEffect(() => {
+    if (!isFullscreen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsFullscreen(false);
+        setIsZoomed(false);
+      }
+
+      if (event.key === 'ArrowRight') {
+        setCurrentImage(
+          (previous) =>
+            (previous + 1) % productData.images.length
+        );
+        setIsZoomed(false);
+      }
+
+      if (event.key === 'ArrowLeft') {
+        setCurrentImage(
+          (previous) =>
+            (previous - 1 + productData.images.length) %
+            productData.images.length
+        );
+        setIsZoomed(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isFullscreen, productData.images.length]);
+
+  const openFullscreen = () => {
+    setIsFullscreen(true);
+    setIsZoomed(false);
+  };
+
+  const closeFullscreen = () => {
+    setIsFullscreen(false);
+    setIsZoomed(false);
+  };
+
+  const toggleZoom = () => {
+    setIsZoomed((previous) => !previous);
+  };
 
   // منتجات ShoeStore المرتبطة
   const relatedProducts = [
@@ -459,7 +514,6 @@ const SizeSelection = () => {
     if (isAnimating) return;
 
     const button = buttonRef.current;
-
     if (!button) return;
 
     setIsAnimating(true);
@@ -635,20 +689,23 @@ const SizeSelection = () => {
 
   const goToImage = (index) => {
     setCurrentImage(index);
+    setIsZoomed(false);
   };
 
   const nextImage = () => {
     setCurrentImage(
-      previous => (previous + 1) % productData.images.length
+      (previous) => (previous + 1) % productData.images.length
     );
+    setIsZoomed(false);
   };
 
   const prevImage = () => {
     setCurrentImage(
-      previous =>
+      (previous) =>
         (previous - 1 + productData.images.length) %
         productData.images.length
     );
+    setIsZoomed(false);
   };
 
   const goToProduct = (relatedProduct) => {
@@ -682,6 +739,19 @@ const SizeSelection = () => {
               loading="eager"
               decoding="async"
               fetchPriority="high"
+              onClick={openFullscreen}
+              onKeyDown={(event) => {
+                if (
+                  event.key === 'Enter' ||
+                  event.key === ' '
+                ) {
+                  event.preventDefault();
+                  openFullscreen();
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-label="Open product image fullscreen"
             />
 
             {productData.images.length > 1 && (
@@ -772,7 +842,7 @@ const SizeSelection = () => {
             <p className={styles.sizeLabel}>Size Select</p>
 
             <div className={styles.sizeOptions}>
-              {productData.sizes.map(size => (
+              {productData.sizes.map((size) => (
                 <button
                   key={size}
                   type="button"
@@ -793,7 +863,7 @@ const SizeSelection = () => {
             )}
           </div>
 
-          {/* ADD TO CART BUTTON */}
+          {/* ADD TO CART */}
           <div className={styles.cartRow}>
             <button
               ref={buttonRef}
@@ -875,6 +945,7 @@ const SizeSelection = () => {
         </div>
       </div>
 
+      {/* ShoeStore related products */}
       {!isShoeSportProduct && (
         <>
           <div className={styles.relatedSection}>
@@ -883,7 +954,7 @@ const SizeSelection = () => {
             </h2>
 
             <div className={styles.relatedGrid}>
-              {relatedProducts.map(relatedProduct => (
+              {relatedProducts.map((relatedProduct) => (
                 <div
                   key={relatedProduct.id}
                   className={styles.relatedCard}
@@ -925,6 +996,92 @@ const SizeSelection = () => {
             <ProductGrid />
           </div>
         </>
+      )}
+
+      {/* FULLSCREEN IMAGE VIEWER */}
+      {isFullscreen && (
+        <div
+          className={styles.lightbox}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${productData.name} image viewer`}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              closeFullscreen();
+            }
+          }}
+        >
+          <button
+            type="button"
+            className={styles.lightboxClose}
+            onClick={closeFullscreen}
+            aria-label="Close fullscreen image"
+          >
+            ×
+          </button>
+
+          {productData.images.length > 1 && (
+            <>
+              <button
+                type="button"
+                className={styles.lightboxPrev}
+                onClick={prevImage}
+                aria-label="Previous image"
+              >
+                ‹
+              </button>
+
+              <button
+                type="button"
+                className={styles.lightboxNext}
+                onClick={nextImage}
+                aria-label="Next image"
+              >
+                ›
+              </button>
+            </>
+          )}
+
+          <div
+            className={styles.lightboxViewport}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) {
+                closeFullscreen();
+              }
+            }}
+          >
+            <img
+              src={
+                productData.images[currentImage] ||
+                productData.image
+              }
+              alt={productData.name}
+              className={`${styles.lightboxImage} ${
+                isZoomed ? styles.lightboxImageZoomed : ''
+              }`}
+              onClick={(event) => {
+                event.stopPropagation();
+                toggleZoom();
+              }}
+              draggable="false"
+            />
+          </div>
+
+          <button
+            type="button"
+            className={styles.lightboxZoom}
+            onClick={toggleZoom}
+            aria-label={isZoomed ? 'Zoom out' : 'Zoom in'}
+          >
+            {isZoomed ? '− Zoom out' : '+ Zoom in'}
+          </button>
+
+          {productData.images.length > 1 && (
+            <div className={styles.lightboxCounter}>
+              {currentImage + 1} / {productData.images.length}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );
