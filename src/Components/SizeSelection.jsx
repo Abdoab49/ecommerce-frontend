@@ -257,18 +257,17 @@ const SizeSelection = () => {
   const [isSizeRequired, setIsSizeRequired] = useState(false);
   const [currentImage, setCurrentImage] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [isZoomed, setIsZoomed] = useState(false);
 
   const buttonRef = useRef(null);
   const morphRef = useRef(null);
   const shirtRef = useRef(null);
 
+  // رجّع الصورة والمقاس والزوم للبداية ملي يتبدل المنتج
   useEffect(() => {
     setCurrentImage(0);
     setSelectedSize('');
     setIsSizeRequired(false);
-    setIsFullscreen(false);
     setIsZoomed(false);
   }, [
     product?.id,
@@ -278,6 +277,7 @@ const SizeSelection = () => {
     product?.originalImage
   ]);
 
+  // تجهيز الثمن والمقاسات والصور
   const productData = (() => {
     const rawNewPrice =
       product?.price ??
@@ -411,59 +411,6 @@ const SizeSelection = () => {
     };
   })();
 
-  // Fullscreen: قفل scroll ودعم Escape وأسهم التنقل
-  useEffect(() => {
-    if (!isFullscreen) return undefined;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setIsFullscreen(false);
-        setIsZoomed(false);
-      }
-
-      if (event.key === 'ArrowRight') {
-        setCurrentImage(
-          (previous) =>
-            (previous + 1) % productData.images.length
-        );
-        setIsZoomed(false);
-      }
-
-      if (event.key === 'ArrowLeft') {
-        setCurrentImage(
-          (previous) =>
-            (previous - 1 + productData.images.length) %
-            productData.images.length
-        );
-        setIsZoomed(false);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [isFullscreen, productData.images.length]);
-
-  const openFullscreen = () => {
-    setIsFullscreen(true);
-    setIsZoomed(false);
-  };
-
-  const closeFullscreen = () => {
-    setIsFullscreen(false);
-    setIsZoomed(false);
-  };
-
-  const toggleZoom = () => {
-    setIsZoomed((previous) => !previous);
-  };
-
   const relatedProducts = [
     {
       id: 2,
@@ -498,6 +445,10 @@ const SizeSelection = () => {
   const handleSizeSelect = (size) => {
     setSelectedSize(size);
     setIsSizeRequired(false);
+  };
+
+  const toggleZoom = () => {
+    setIsZoomed((previous) => !previous);
   };
 
   const handleAddToCart = () => {
@@ -723,31 +674,57 @@ const SizeSelection = () => {
       <div className={styles.productWrapper}>
         {/* PRODUCT IMAGE */}
         <div className={styles.imageSection}>
-          <div className={styles.imageFrame}>
+          <div
+            className={`${styles.imageFrame} ${
+              isZoomed ? styles.imageFrameZoomed : ''
+            }`}
+          >
             <img
               src={
                 productData.images[currentImage] ||
                 productData.image
               }
               alt={productData.name}
-              className={styles.productImage}
+              className={`${styles.productImage} ${
+                isZoomed ? styles.productImageZoomed : ''
+              }`}
               loading="eager"
               decoding="async"
               fetchPriority="high"
-              onClick={openFullscreen}
+              onClick={toggleZoom}
               onKeyDown={(event) => {
                 if (
                   event.key === 'Enter' ||
                   event.key === ' '
                 ) {
                   event.preventDefault();
-                  openFullscreen();
+                  toggleZoom();
                 }
               }}
               role="button"
               tabIndex={0}
-              aria-label="Open product image fullscreen"
+              aria-label={isZoomed ? 'Zoom out' : 'Zoom in'}
             />
+
+            {/* عدسة التكبير داخل نفس الصورة */}
+            <button
+              type="button"
+              className={styles.inlineZoomButton}
+              onClick={toggleZoom}
+              aria-label={isZoomed ? 'Zoom out' : 'Zoom in'}
+              title={isZoomed ? 'Zoom out' : 'Zoom in'}
+            >
+              <svg
+                className={styles.inlineZoomIcon}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="m15.5 15.5 5 5" />
+                <path d="M8 10.5h5" />
+                {!isZoomed && <path d="M10.5 8v5" />}
+              </svg>
+            </button>
 
             {productData.images.length > 1 && (
               <>
@@ -940,7 +917,7 @@ const SizeSelection = () => {
         </div>
       </div>
 
-      {/* Related products و ProductGrid ما كيبانوش مع ShoeSport */}
+      {/* ShoeStore related products */}
       {!isShoeSportProduct && (
         <>
           <div className={styles.relatedSection}>
@@ -991,103 +968,6 @@ const SizeSelection = () => {
             <ProductGrid />
           </div>
         </>
-      )}
-
-      {/* FULLSCREEN IMAGE VIEWER */}
-      {isFullscreen && (
-        <div
-          className={styles.lightbox}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${productData.name} image viewer`}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              closeFullscreen();
-            }
-          }}
-        >
-          <button
-            type="button"
-            className={styles.lightboxClose}
-            onClick={closeFullscreen}
-            aria-label="Close fullscreen image"
-          >
-            ×
-          </button>
-
-          {productData.images.length > 1 && (
-            <>
-              <button
-                type="button"
-                className={styles.lightboxPrev}
-                onClick={prevImage}
-                aria-label="Previous image"
-              >
-                ‹
-              </button>
-
-              <button
-                type="button"
-                className={styles.lightboxNext}
-                onClick={nextImage}
-                aria-label="Next image"
-              >
-                ›
-              </button>
-            </>
-          )}
-
-          <div
-            className={styles.lightboxViewport}
-            onClick={(event) => {
-              if (event.target === event.currentTarget) {
-                closeFullscreen();
-              }
-            }}
-          >
-            <img
-              src={
-                productData.images[currentImage] ||
-                productData.image
-              }
-              alt={productData.name}
-              className={`${styles.lightboxImage} ${
-                isZoomed ? styles.lightboxImageZoomed : ''
-              }`}
-              onClick={(event) => {
-                event.stopPropagation();
-                toggleZoom();
-              }}
-              draggable="false"
-            />
-          </div>
-
-          {/* زر العدسة المكبرة */}
-          <button
-            type="button"
-            className={styles.lightboxZoom}
-            onClick={toggleZoom}
-            aria-label={isZoomed ? 'Zoom out' : 'Zoom in'}
-            title={isZoomed ? 'Zoom out' : 'Zoom in'}
-          >
-            <svg
-              className={styles.lightboxZoomIcon}
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <circle cx="10.5" cy="10.5" r="6.5" />
-              <path d="m15.5 15.5 5 5" />
-              <path d="M8 10.5h5" />
-              {!isZoomed && <path d="M10.5 8v5" />}
-            </svg>
-          </button>
-
-          {productData.images.length > 1 && (
-            <div className={styles.lightboxCounter}>
-              {currentImage + 1} / {productData.images.length}
-            </div>
-          )}
-        </div>
       )}
     </div>
   );
