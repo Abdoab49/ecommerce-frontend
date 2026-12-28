@@ -263,7 +263,6 @@ const SizeSelection = () => {
   const morphRef = useRef(null);
   const shirtRef = useRef(null);
 
-  // رجّع الصورة والمقاس والزوم للبداية ملي يتبدل المنتج
   useEffect(() => {
     setCurrentImage(0);
     setSelectedSize('');
@@ -277,7 +276,6 @@ const SizeSelection = () => {
     product?.originalImage
   ]);
 
-  // تجهيز الثمن والمقاسات والصور
   const productData = (() => {
     const rawNewPrice =
       product?.price ??
@@ -318,9 +316,7 @@ const SizeSelection = () => {
 
     const discountPercent =
       oldPrice > newPrice
-        ? Math.round(
-            ((oldPrice - newPrice) / oldPrice) * 100
-          )
+        ? Math.round(((oldPrice - newPrice) / oldPrice) * 100)
         : 0;
 
     const originalImages = getImageList(product?.originalImages);
@@ -449,6 +445,42 @@ const SizeSelection = () => {
 
   const toggleZoom = () => {
     setIsZoomed((previous) => !previous);
+  };
+
+  const goToImage = (index) => {
+    setCurrentImage(index);
+    setIsZoomed(false);
+  };
+
+  const nextImage = () => {
+    setCurrentImage(
+      (previous) => (previous + 1) % productData.images.length
+    );
+    setIsZoomed(false);
+  };
+
+  const prevImage = () => {
+    setCurrentImage(
+      (previous) =>
+        (previous - 1 + productData.images.length) %
+        productData.images.length
+    );
+    setIsZoomed(false);
+  };
+
+  const goToProduct = (relatedProduct) => {
+    const image = relatedProduct.img;
+
+    navigate('/size-selection', {
+      state: {
+        product: {
+          ...relatedProduct,
+          source: 'shoestore',
+          category: 'shoestore',
+          images: [image].filter(Boolean)
+        }
+      }
+    });
   };
 
   const handleAddToCart = () => {
@@ -633,42 +665,6 @@ const SizeSelection = () => {
     }
   };
 
-  const goToImage = (index) => {
-    setCurrentImage(index);
-    setIsZoomed(false);
-  };
-
-  const nextImage = () => {
-    setCurrentImage(
-      (previous) => (previous + 1) % productData.images.length
-    );
-    setIsZoomed(false);
-  };
-
-  const prevImage = () => {
-    setCurrentImage(
-      (previous) =>
-        (previous - 1 + productData.images.length) %
-        productData.images.length
-    );
-    setIsZoomed(false);
-  };
-
-  const goToProduct = (relatedProduct) => {
-    const image = relatedProduct.img;
-
-    navigate('/size-selection', {
-      state: {
-        product: {
-          ...relatedProduct,
-          source: 'shoestore',
-          category: 'shoestore',
-          images: [image].filter(Boolean)
-        }
-      }
-    });
-  };
-
   return (
     <div className={styles.container}>
       <div className={styles.productWrapper}>
@@ -690,7 +686,6 @@ const SizeSelection = () => {
               }`}
               loading="eager"
               decoding="async"
-              fetchPriority="high"
               onClick={toggleZoom}
               onKeyDown={(event) => {
                 if (
@@ -706,7 +701,6 @@ const SizeSelection = () => {
               aria-label={isZoomed ? 'Zoom out' : 'Zoom in'}
             />
 
-            {/* عدسة التكبير داخل نفس الصورة */}
             <button
               type="button"
               className={styles.inlineZoomButton}
@@ -861,7 +855,6 @@ const SizeSelection = () => {
                     ref={shirtRef}
                     d="M4.99997 3L8.99997 1.5C8.99997 1.5 10.6901 3 12 3C13.3098 3 15 1.5 15 1.5L19 3L22.5 8L19.5 10.5L19 9.5L17.1781 18.6093C17.062 19.1901 16.778 19.7249 16.3351 20.1181C15.4265 20.925 13.7133 22.3147 12 23C10.2868 22.3147 8.57355 20.925 7.66487 20.1181C7.22198 19.7249 6.93798 19.1901 6.82183 18.6093L4.99997 9.5L4.5 10.5L1.5 8L4.99997 3Z"
                   />
-
                   <g>
                     <path d="M16.3516 9.65383H14.3484V7.83652H14.1742V9.8269H16.5258V7.83652H16.3516V9.65383Z" />
                     <path d="M14.5225 6.01934V7.66357H14.6967V7.4905H14.8186V7.66357H14.9928V6.01934H14.8186V7.31742H14.6967V6.01934H14.5225Z" />
@@ -877,7 +870,6 @@ const SizeSelection = () => {
 
                 <svg className={styles.second} viewBox="0 0 24 24">
                   <path d="M4.99997 3L8.99997 1.5C8.99997 1.5 10.6901 3 12 3C13.3098 3 15 1.5 15 1.5L19 3L22.5 8L19.5 10.5L19 9.5L17.1781 18.6093C17.062 19.1901 16.778 19.7249 16.3351 20.1181C15.4265 20.925 13.7133 22.3147 12 23C10.2868 22.3147 8.57355 20.925 7.66487 20.1181C7.22198 19.7249 6.93798 19.1901 6.82183 18.6093L4.99997 9.5L4.5 10.5L1.5 8L4.99997 3Z" />
-
                   <g>
                     <path d="M16.3516 9.65383H14.3484V7.83652H14.1742V9.8269H16.5258V7.83652H16.3516V9.65383Z" />
                     <path d="M14.5225 6.01934V7.66357H14.6967V7.4905H14.8186V7.66357H14.9928V6.01934H14.8186V7.31742H14.6967V6.01934H14.5225Z" />
@@ -917,7 +909,6 @@ const SizeSelection = () => {
         </div>
       </div>
 
-      {/* ShoeStore related products */}
       {!isShoeSportProduct && (
         <>
           <div className={styles.relatedSection}>
