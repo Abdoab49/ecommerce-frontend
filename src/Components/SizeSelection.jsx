@@ -203,12 +203,52 @@ const productImages = {
   ]
 };
 
+// كياخذ الصورة الأصلية من object ولا المسار العادي من string
+const getImageUrl = (image) => {
+  if (typeof image === 'string') {
+    return image.trim();
+  }
+
+  if (!image || typeof image !== 'object') {
+    return '';
+  }
+
+  return (
+    image.originalImage ||
+    image.original ||
+    image.highResolutionImage ||
+    image.highRes ||
+    image.fullResolution ||
+    image.fullSize ||
+    image.full ||
+    image.large ||
+    image.url ||
+    image.src ||
+    image.path ||
+    ''
+  );
+};
+
+const getImageList = (value) => {
+  if (!Array.isArray(value)) {
+    const imageUrl = getImageUrl(value);
+    return imageUrl ? [imageUrl] : [];
+  }
+
+  return value
+    .map(getImageUrl)
+    .filter(Boolean);
+};
+
+const uniqueImages = (images) => [
+  ...new Set(images.filter(Boolean))
+];
+
 const SizeSelection = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const product = location.state?.product || null;
 
-  // كيتعرف على ShoeSport من العلامة اللي كتجي مع المنتج
   const isShoeSportProduct =
     product?.source === 'shoesport' ||
     product?.section === 'shoesport' ||
@@ -225,36 +265,46 @@ const SizeSelection = () => {
   const morphRef = useRef(null);
   const shirtRef = useRef(null);
 
-  // رجّع الصورة والمقاس للبداية ملي يتبدل المنتج
   useEffect(() => {
     setCurrentImage(0);
     setSelectedSize('');
     setIsSizeRequired(false);
-  }, [product?.id, product?.source, product?.img]);
+  }, [
+    product?.id,
+    product?.source,
+    product?.section,
+    product?.img,
+    product?.originalImage
+  ]);
 
-  // تجهيز معلومات المنتج والصور
+  // تجهيز الثمن، المقاسات، والصور ديال المنتج
   const productData = (() => {
+    const rawNewPrice =
+      product?.price ??
+      product?.new_price ??
+      120;
+
     const parsedNewPrice =
-      typeof product?.price === 'string'
-        ? parseFloat(product.price.replace(/[^0-9.]/g, ''))
-        : typeof product?.price === 'number'
-          ? product.price
-          : 120;
+      typeof rawNewPrice === 'string'
+        ? parseFloat(rawNewPrice.replace(/[^0-9.]/g, ''))
+        : Number(rawNewPrice);
 
     const newPrice = Number.isFinite(parsedNewPrice)
       ? parsedNewPrice
       : 120;
 
+    const rawOldPrice =
+      product?.old_price ??
+      product?.oldPrice ??
+      null;
+
     let oldPrice = null;
 
-    if (
-      typeof product?.old_price === 'number' &&
-      product.old_price > 0
-    ) {
-      oldPrice = product.old_price;
-    } else if (typeof product?.old_price === 'string') {
+    if (typeof rawOldPrice === 'number' && rawOldPrice > 0) {
+      oldPrice = rawOldPrice;
+    } else if (typeof rawOldPrice === 'string') {
       const parsedOldPrice = parseFloat(
-        product.old_price.replace(/[^0-9.]/g, '')
+        rawOldPrice.replace(/[^0-9.]/g, '')
       );
 
       if (Number.isFinite(parsedOldPrice) && parsedOldPrice > 0) {
@@ -268,37 +318,58 @@ const SizeSelection = () => {
 
     const discountPercent =
       oldPrice > newPrice
-        ? Math.round(((oldPrice - newPrice) / oldPrice) * 100)
+        ? Math.round(
+            ((oldPrice - newPrice) / oldPrice) * 100
+          )
         : 0;
 
-    const productMainImage = product?.img || product?.image;
+    // الصور اللي مخصصة تكون أصلية / بجودة عالية
+    const originalImages = getImageList(product?.originalImages);
+    const highResolutionImages = getImageList(
+      product?.highResolutionImages
+    );
+    const receivedImages = getImageList(product?.images);
 
-    const receivedImages =
-      Array.isArray(product?.images)
-        ? product.images.filter(Boolean)
+    const explicitOriginalImage =
+      getImageUrl(product?.originalImage) ||
+      getImageUrl(product?.highResolutionImage) ||
+      getImageUrl(product?.fullResolutionImage) ||
+      getImageUrl(product?.fullSizeImage);
+
+    const cardImage =
+      getImageUrl(product?.img) ||
+      getImageUrl(product?.image);
+
+    // ترتيب الأولوية: الأصلية، عالية الجودة، صور المنتج، ثم صورة الكارت
+    const productMainImage =
+      explicitOriginalImage ||
+      originalImages[0] ||
+      highResolutionImages[0] ||
+      receivedImages[0] ||
+      cardImage;
+
+    const hasReceivedImages =
+      originalImages.length > 0 ||
+      highResolutionImages.length > 0 ||
+      receivedImages.length > 0;
+
+    const fallbackImages =
+      !isShoeSportProduct && !hasReceivedImages
+        ? productImages[product?.id] || productImages[1]
         : [];
 
-    let images;
+    let images = uniqueImages([
+      productMainImage,
+      ...originalImages,
+      ...highResolutionImages,
+      ...receivedImages,
+      ...fallbackImages,
+      cardImage
+    ]);
 
-    if (isShoeSportProduct) {
-      // ShoeSport: صورة img ديالو هي الأولى، ماشي صور مختارة حسب id
+    if (images.length === 0) {
       images = [
-        ...new Set([
-          productMainImage,
-          ...receivedImages
-        ].filter(Boolean))
-      ];
-    } else {
-      // باقي المنتجات كيبقاو على منطق الصور القديم
-      images =
-        receivedImages.length > 0
-          ? receivedImages
-          : productImages[product?.id] || productImages[1];
-    }
-
-    if (!images || images.length === 0) {
-      images = [
-        productMainImage || '/Assets/ShoeStore/tshirt1.png'
+        cardImage || '/Assets/ShoeStore/tshirt1.png'
       ];
     }
 
@@ -336,7 +407,7 @@ const SizeSelection = () => {
       old_price: oldPrice,
       image:
         productMainImage ||
-        images[0] ||
+        cardImage ||
         '/Assets/ShoeStore/tshirt1.png',
       images
     };
@@ -394,7 +465,6 @@ const SizeSelection = () => {
     setIsAnimating(true);
     button.classList.add('active');
 
-    // كيزيد المنتج للسلة من بعد اختيار المقاس
     addToCart(productData.id, selectedSize, productData);
 
     const morph = button.querySelector(
@@ -582,8 +652,17 @@ const SizeSelection = () => {
   };
 
   const goToProduct = (relatedProduct) => {
+    const image = relatedProduct.img;
+
     navigate('/size-selection', {
-      state: { product: relatedProduct }
+      state: {
+        product: {
+          ...relatedProduct,
+          source: 'shoestore',
+          category: 'shoestore',
+          images: [image].filter(Boolean)
+        }
+      }
     });
   };
 
@@ -600,6 +679,9 @@ const SizeSelection = () => {
               }
               alt={productData.name}
               className={styles.productImage}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
             />
 
             {productData.images.length > 1 && (
@@ -608,6 +690,7 @@ const SizeSelection = () => {
                   type="button"
                   className={styles.prevBtn}
                   onClick={prevImage}
+                  aria-label="Previous product image"
                 >
                   ‹
                 </button>
@@ -616,6 +699,7 @@ const SizeSelection = () => {
                   type="button"
                   className={styles.nextBtn}
                   onClick={nextImage}
+                  aria-label="Next product image"
                 >
                   ›
                 </button>
@@ -637,7 +721,12 @@ const SizeSelection = () => {
                 }`}
                 onClick={() => goToImage(index)}
               >
-                <img src={img} alt={`thumb ${index + 1}`} />
+                <img
+                  src={img}
+                  alt={`${productData.name} view ${index + 1}`}
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
             ))}
           </div>
@@ -664,6 +753,7 @@ const SizeSelection = () => {
                 <span className={styles.originalPrice}>
                   {productData.originalPrice}
                 </span>
+
                 <span className={styles.discount}>
                   {productData.discount}%
                 </span>
@@ -785,7 +875,6 @@ const SizeSelection = () => {
         </div>
       </div>
 
-      {/* هاد المنتجات ديال ShoeStore، ما كيبانوش مع ShoeSport */}
       {!isShoeSportProduct && (
         <>
           <div className={styles.relatedSection}>
