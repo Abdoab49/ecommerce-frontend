@@ -12,7 +12,9 @@ const Slider = () => {
     { id: 2, src: "/Assets/ShoeStore/shoes.png", alt: "Second slide" },
     { id: 3, src: "/Assets/ShoeStore/casquette.png", alt: "Second slide" },    
     { id: 4, src: "/Assets/ShoeStore/background3.png", alt: "Second slide" },    
-    { id: 5, src: "/Assets/ShoeStore/background4.png", alt: "Third slide" }
+    { id: 5, src: "/Assets/ShoeStore/background4.png", alt: "Third slide" },
+    { id: 6, src: "/Assets/ShoeStore/football.png", alt: "Third slide" }
+
   ];
 
   // ✅ 1. Auto-play — كيتبدل كل 4 ثواني
