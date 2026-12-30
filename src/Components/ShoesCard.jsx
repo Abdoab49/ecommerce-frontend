@@ -64,7 +64,7 @@ const ShoesCard = ({ sortOption = 'default' }) => {
         {
             id: 7,
             name: 'T-Shirt Basketball Street',
-            img: '/Assets/ShoeStore/tshirt7.png',
+            img: '/Assets/ShoeStore/tshirt9.png',
             sizes: 'S, M, L, XL',
             company: 'YEEZY',
             price: 190,
