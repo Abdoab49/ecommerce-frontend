@@ -10,7 +10,7 @@ const ShoesCard = ({ sortOption = 'default' }) => {
         {
             id: 1,
             name: 'T-Shirt Urban White',
-            img: '/Assets/ShoeStore/tshirt1.png',
+            img: '/Assets/ShoeStore/tshirt9.png',
             sizes: 'S, M, L, XL',
             company: 'YEEZY',
             price: 180,
@@ -19,7 +19,7 @@ const ShoesCard = ({ sortOption = 'default' }) => {
         {
             id: 2,
             name: 'T-Shirt Football Home',
-            img: '/Assets/ShoeStore/tshirt2.png',
+            img: '/Assets/ShoeStore/tshirt21.png',
             sizes: 'S, M, L, XL',
             company: 'YEEZY',
             price: 200,
@@ -28,7 +28,7 @@ const ShoesCard = ({ sortOption = 'default' }) => {
         {
             id: 3,
             name: 'T-Shirt Basketball Court',
-            img: '/Assets/ShoeStore/tshirt3.png',
+            img: '/Assets/ShoeStore/tshirt22.png',
             sizes: 'S, M, L, XL',
             company: 'YEEZY',
             price: 190,
@@ -37,7 +37,7 @@ const ShoesCard = ({ sortOption = 'default' }) => {
         {
             id: 4,
             name: 'T-Shirt Football Away',
-            img: '/Assets/ShoeStore/tshirt4.png',
+            img: '/Assets/ShoeStore/tshirt23.png',
             sizes: 'S, M, L, XL',
             company: 'YEEZY',
             price: 180,
@@ -46,7 +46,7 @@ const ShoesCard = ({ sortOption = 'default' }) => {
         {
             id: 5,
             name: 'T-Shirt Football Third',
-            img: '/Assets/ShoeStore/tshirt5.png',
+            img: '/Assets/ShoeStore/tshirt24.png',
             sizes: 'S, M, L, XL',
             company: 'YEEZY',
             price: 160,
@@ -55,7 +55,7 @@ const ShoesCard = ({ sortOption = 'default' }) => {
         {
             id: 6,
             name: 'T-Shirt Football Retro',
-            img: '/Assets/ShoeStore/tshirt6.png',
+            img: '/Assets/ShoeStore/tshirt25.png',
             sizes: 'S, M, L, XL',
             company: 'YEEZY',
             price: 210,
@@ -64,7 +64,7 @@ const ShoesCard = ({ sortOption = 'default' }) => {
         {
             id: 7,
             name: 'T-Shirt Basketball Street',
-            img: '/Assets/ShoeStore/tshirt9.png',
+            img: '/Assets/ShoeStore/tshirt26.png',
             sizes: 'S, M, L, XL',
             company: 'YEEZY',
             price: 190,
@@ -73,7 +73,7 @@ const ShoesCard = ({ sortOption = 'default' }) => {
         {
             id: 8,
             name: 'T-Shirt Football Gold',
-            img: '/Assets/ShoeStore/tshirt8.png',
+            img: '/Assets/ShoeStore/tshirt27.png',
             sizes: 'S, M, L, XL',
             company: 'YEEZY',
             price: 220,
