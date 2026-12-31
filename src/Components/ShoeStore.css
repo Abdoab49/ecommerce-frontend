@@ -961,3 +961,24 @@ body {
     }
 }
 
+/* تنزيل اسم المنتج لأسفل مساحة الصورة */
+.products-container .el-wrapper .img-info {
+  left: 0;
+  bottom: 8px !important;
+  width: 100%;
+  z-index: 5;
+}
+
+.products-container .el-wrapper .info-inner {
+  position: relative !important;
+  bottom: auto !important;
+}
+
+/* خليه لتحت حتى أثناء hover */
+.products-container .el-wrapper:hover .img-info {
+  bottom: 8px !important;
+}
+
+.products-container .el-wrapper:hover .info-inner {
+  bottom: auto !important;
+}
