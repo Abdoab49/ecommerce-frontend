@@ -203,6 +203,7 @@ const productImages = {
   ]
 };
 
+// كيقلب على رابط الصورة الأصلية أو عالية الدقة داخل object ديال الصورة
 const getImageUrl = (image) => {
   if (typeof image === 'string') {
     return image.trim();
@@ -214,13 +215,27 @@ const getImageUrl = (image) => {
 
   return (
     image.originalImage ||
+    image.original_image ||
+    image.originalUrl ||
+    image.original_url ||
     image.original ||
     image.highResolutionImage ||
+    image.high_resolution_image ||
+    image.highResImage ||
+    image.high_res_image ||
     image.highRes ||
+    image.high_res ||
+    image.fullResolutionImage ||
+    image.full_resolution_image ||
     image.fullResolution ||
+    image.fullSizeImage ||
+    image.full_size_image ||
     image.fullSize ||
-    image.full ||
+    image.largeImage ||
+    image.large_image ||
     image.large ||
+    image.imageUrl ||
+    image.image_url ||
     image.url ||
     image.src ||
     image.path ||
@@ -319,22 +334,48 @@ const SizeSelection = () => {
         ? Math.round(((oldPrice - newPrice) / oldPrice) * 100)
         : 0;
 
-    const originalImages = getImageList(product?.originalImages);
-    const highResolutionImages = getImageList(
-      product?.highResolutionImages
-    );
-    const receivedImages = getImageList(product?.images);
+    // الصور الأصلية
+    const originalImages = uniqueImages([
+      ...getImageList(product?.originalImages),
+      ...getImageList(product?.original_images)
+    ]);
 
+    // الصور عالية الدقة
+    const highResolutionImages = uniqueImages([
+      ...getImageList(product?.highResolutionImages),
+      ...getImageList(product?.high_resolution_images)
+    ]);
+
+    // الصور اللي وصلات مع بيانات المنتج
+    const receivedImages = uniqueImages([
+      ...getImageList(product?.images),
+      ...getImageList(product?.imageUrls),
+      ...getImageList(product?.image_urls)
+    ]);
+
+    // صورة أصلية مباشرة، إلا كانت موجودة فالمنتج
     const explicitOriginalImage =
       getImageUrl(product?.originalImage) ||
-      getImageUrl(product?.highResolutionImage) ||
+      getImageUrl(product?.original_image) ||
+      getImageUrl(product?.originalUrl) ||
+      getImageUrl(product?.original_url) ||
       getImageUrl(product?.fullResolutionImage) ||
-      getImageUrl(product?.fullSizeImage);
+      getImageUrl(product?.full_resolution_image) ||
+      getImageUrl(product?.fullResolution) ||
+      getImageUrl(product?.fullSizeImage) ||
+      getImageUrl(product?.full_size_image) ||
+      getImageUrl(product?.fullSize) ||
+      getImageUrl(product?.highResolutionImage) ||
+      getImageUrl(product?.high_resolution_image) ||
+      getImageUrl(product?.highResImage) ||
+      getImageUrl(product?.high_res_image);
 
+    // كنفضلو image على img حيث img ممكن تكون غير thumbnail صغيرة
     const cardImage =
-      getImageUrl(product?.img) ||
-      getImageUrl(product?.image);
+      getImageUrl(product?.image) ||
+      getImageUrl(product?.img);
 
+    // الأولوية للصورة الأصلية، من بعدها high-resolution، ومن بعدها باقي الصور
     const productMainImage =
       explicitOriginalImage ||
       originalImages[0] ||
