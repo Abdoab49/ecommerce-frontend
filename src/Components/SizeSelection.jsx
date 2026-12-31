@@ -13,6 +13,9 @@ import ProductGrid from './ProductGrid';
 
 gsap.registerPlugin(MorphSVGPlugin);
 
+// مستويات الزوم: عادي، 1.5x، 2x، 2.5x
+const ZOOM_LEVELS = [1, 1.5, 2, 2.5];
+
 const productImages = {
   // MEN
   1: [
@@ -203,7 +206,6 @@ const productImages = {
   ]
 };
 
-// كيقلب على رابط الصورة الأصلية أو عالية الدقة داخل object ديال الصورة
 const getImageUrl = (image) => {
   if (typeof image === 'string') {
     return image.trim();
@@ -272,17 +274,28 @@ const SizeSelection = () => {
   const [isSizeRequired, setIsSizeRequired] = useState(false);
   const [currentImage, setCurrentImage] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [isZoomed, setIsZoomed] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState(0);
+
+  const isZoomed = zoomLevel > 0;
 
   const buttonRef = useRef(null);
   const morphRef = useRef(null);
   const shirtRef = useRef(null);
+  const touchStartRef = useRef(null);
+  const lastSwipeRef = useRef(0);
+
+  const zoomActionLabel =
+    zoomLevel === 0
+      ? 'Zoom in'
+      : zoomLevel === ZOOM_LEVELS.length - 1
+        ? 'Reset zoom'
+        : 'Increase zoom';
 
   useEffect(() => {
     setCurrentImage(0);
     setSelectedSize('');
     setIsSizeRequired(false);
-    setIsZoomed(false);
+    setZoomLevel(0);
   }, [
     product?.id,
     product?.source,
@@ -334,26 +347,22 @@ const SizeSelection = () => {
         ? Math.round(((oldPrice - newPrice) / oldPrice) * 100)
         : 0;
 
-    // الصور الأصلية
     const originalImages = uniqueImages([
       ...getImageList(product?.originalImages),
       ...getImageList(product?.original_images)
     ]);
 
-    // الصور عالية الدقة
     const highResolutionImages = uniqueImages([
       ...getImageList(product?.highResolutionImages),
       ...getImageList(product?.high_resolution_images)
     ]);
 
-    // الصور اللي وصلات مع بيانات المنتج
     const receivedImages = uniqueImages([
       ...getImageList(product?.images),
       ...getImageList(product?.imageUrls),
       ...getImageList(product?.image_urls)
     ]);
 
-    // صورة أصلية مباشرة، إلا كانت موجودة فالمنتج
     const explicitOriginalImage =
       getImageUrl(product?.originalImage) ||
       getImageUrl(product?.original_image) ||
@@ -370,12 +379,10 @@ const SizeSelection = () => {
       getImageUrl(product?.highResImage) ||
       getImageUrl(product?.high_res_image);
 
-    // كنفضلو image على img حيث img ممكن تكون غير thumbnail صغيرة
     const cardImage =
       getImageUrl(product?.image) ||
       getImageUrl(product?.img);
 
-    // الأولوية للصورة الأصلية، من بعدها high-resolution، ومن بعدها باقي الصور
     const productMainImage =
       explicitOriginalImage ||
       originalImages[0] ||
@@ -485,19 +492,23 @@ const SizeSelection = () => {
   };
 
   const toggleZoom = () => {
-    setIsZoomed((previous) => !previous);
+    setZoomLevel((previous) =>
+      previous >= ZOOM_LEVELS.length - 1
+        ? 0
+        : previous + 1
+    );
   };
 
   const goToImage = (index) => {
     setCurrentImage(index);
-    setIsZoomed(false);
+    setZoomLevel(0);
   };
 
   const nextImage = () => {
     setCurrentImage(
       (previous) => (previous + 1) % productData.images.length
     );
-    setIsZoomed(false);
+    setZoomLevel(0);
   };
 
   const prevImage = () => {
@@ -506,7 +517,68 @@ const SizeSelection = () => {
         (previous - 1 + productData.images.length) %
         productData.images.length
     );
-    setIsZoomed(false);
+    setZoomLevel(0);
+  };
+
+  const handleImageTouchStart = (event) => {
+    touchStartRef.current = null;
+
+    if (event.target?.closest?.('button')) {
+      return;
+    }
+
+    if (event.touches.length !== 1) {
+      return;
+    }
+
+    const touch = event.touches[0];
+
+    touchStartRef.current = {
+      x: touch.clientX,
+      y: touch.clientY
+    };
+  };
+
+  const handleImageTouchEnd = (event) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+
+    if (!start || event.changedTouches.length === 0) {
+      return;
+    }
+
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+
+    // نتجاهلو الحركة إلا ما كانتش swipe أفقية واضحة
+    if (
+      Math.abs(deltaX) < 45 ||
+      Math.abs(deltaX) < Math.abs(deltaY) * 1.2
+    ) {
+      return;
+    }
+
+    lastSwipeRef.current = Date.now();
+
+    if (deltaX < 0) {
+      nextImage();
+    } else {
+      prevImage();
+    }
+  };
+
+  const handleImageTouchCancel = () => {
+    touchStartRef.current = null;
+  };
+
+  const handleImageClick = () => {
+    // ما نزيدوش zoom إلا كانت الضغطة ناتجة على swipe
+    if (Date.now() - lastSwipeRef.current < 500) {
+      return;
+    }
+
+    toggleZoom();
   };
 
   const goToProduct = (relatedProduct) => {
@@ -715,6 +787,9 @@ const SizeSelection = () => {
             className={`${styles.imageFrame} ${
               isZoomed ? styles.imageFrameZoomed : ''
             }`}
+            onTouchStart={handleImageTouchStart}
+            onTouchEnd={handleImageTouchEnd}
+            onTouchCancel={handleImageTouchCancel}
           >
             <img
               src={
@@ -725,9 +800,13 @@ const SizeSelection = () => {
               className={`${styles.productImage} ${
                 isZoomed ? styles.productImageZoomed : ''
               }`}
+              style={{
+                transform: `scale(${ZOOM_LEVELS[zoomLevel]})`
+              }}
               loading="eager"
               decoding="async"
-              onClick={toggleZoom}
+              draggable={false}
+              onClick={handleImageClick}
               onKeyDown={(event) => {
                 if (
                   event.key === 'Enter' ||
@@ -739,15 +818,15 @@ const SizeSelection = () => {
               }}
               role="button"
               tabIndex={0}
-              aria-label={isZoomed ? 'Zoom out' : 'Zoom in'}
+              aria-label={zoomActionLabel}
             />
 
             <button
               type="button"
               className={styles.inlineZoomButton}
               onClick={toggleZoom}
-              aria-label={isZoomed ? 'Zoom out' : 'Zoom in'}
-              title={isZoomed ? 'Zoom out' : 'Zoom in'}
+              aria-label={zoomActionLabel}
+              title={zoomActionLabel}
             >
               <svg
                 className={styles.inlineZoomIcon}
@@ -757,7 +836,9 @@ const SizeSelection = () => {
                 <circle cx="10.5" cy="10.5" r="6.5" />
                 <path d="m15.5 15.5 5 5" />
                 <path d="M8 10.5h5" />
-                {!isZoomed && <path d="M10.5 8v5" />}
+                {zoomLevel < ZOOM_LEVELS.length - 1 && (
+                  <path d="M10.5 8v5" />
+                )}
               </svg>
             </button>
 
@@ -896,6 +977,7 @@ const SizeSelection = () => {
                     ref={shirtRef}
                     d="M4.99997 3L8.99997 1.5C8.99997 1.5 10.6901 3 12 3C13.3098 3 15 1.5 15 1.5L19 3L22.5 8L19.5 10.5L19 9.5L17.1781 18.6093C17.062 19.1901 16.778 19.7249 16.3351 20.1181C15.4265 20.925 13.7133 22.3147 12 23C10.2868 22.3147 8.57355 20.925 7.66487 20.1181C7.22198 19.7249 6.93798 19.1901 6.82183 18.6093L4.99997 9.5L4.5 10.5L1.5 8L4.99997 3Z"
                   />
+
                   <g>
                     <path d="M16.3516 9.65383H14.3484V7.83652H14.1742V9.8269H16.5258V7.83652H16.3516V9.65383Z" />
                     <path d="M14.5225 6.01934V7.66357H14.6967V7.4905H14.8186V7.66357H14.9928V6.01934H14.8186V7.31742H14.6967V6.01934H14.5225Z" />
@@ -911,6 +993,7 @@ const SizeSelection = () => {
 
                 <svg className={styles.second} viewBox="0 0 24 24">
                   <path d="M4.99997 3L8.99997 1.5C8.99997 1.5 10.6901 3 12 3C13.3098 3 15 1.5 15 1.5L19 3L22.5 8L19.5 10.5L19 9.5L17.1781 18.6093C17.062 19.1901 16.778 19.7249 16.3351 20.1181C15.4265 20.925 13.7133 22.3147 12 23C10.2868 22.3147 8.57355 20.925 7.66487 20.1181C7.22198 19.7249 6.93798 19.1901 6.82183 18.6093L4.99997 9.5L4.5 10.5L1.5 8L4.99997 3Z" />
+
                   <g>
                     <path d="M16.3516 9.65383H14.3484V7.83652H14.1742V9.8269H16.5258V7.83652H16.3516V9.65383Z" />
                     <path d="M14.5225 6.01934V7.66357H14.6967V7.4905H14.8186V7.66357H14.9928V6.01934H14.8186V7.31742H14.6967V6.01934H14.5225Z" />
@@ -931,14 +1014,17 @@ const SizeSelection = () => {
                     d="M1 2.5H6L10 18.5H25.5L28.5 7.5L7.5 7.5"
                     className={styles.shape}
                   />
+
                   <path
                     d="M11.5 25C12.6046 25 13.5 24.1046 13.5 23C13.5 21.8954 12.6046 21 11.5 21C10.3954 21 9.5 21.8954 9.5 23C9.5 24.1046 10.3954 25 11.5 25Z"
                     className={styles.wheel}
                   />
+
                   <path
                     d="M24 25C25.1046 25 26 24.1046 26 23C26 21.8954 25.1046 21 24 21C22.8954 21 22 21.8954 22 23C22 24.1046 22.8954 25 24 25Z"
                     className={styles.wheel}
                   />
+
                   <path
                     d="M14.5 13.5L16.5 15.5L21.5 10.5"
                     className={styles.tick}
