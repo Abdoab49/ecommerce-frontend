@@ -982,3 +982,52 @@ body {
 .products-container .el-wrapper:hover .info-inner {
   bottom: auto !important;
 }
+
+/* Mobile: بلاصة خاصة للصورة وبلاصة للاسم تحت منها */
+@media (max-width: 550px) {
+  .products-container .el-wrapper .box-up {
+    height: clamp(170px, 48vw, 220px) !important;
+  }
+
+  /* الصورة كتسالي قبل البلاصة ديال الاسم */
+  .products-container .el-wrapper .img {
+    height: calc(100% - 48px) !important;
+    padding: 5px 0 !important;
+    object-fit: contain !important;
+    object-position: center !important;
+  }
+
+  /* شريط الاسم والشركة تحت الصورة */
+  .products-container .el-wrapper .img-info {
+    left: 0 !important;
+    bottom: 0 !important;
+    width: 100%;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 4px;
+    background: #fff;
+    z-index: 6;
+  }
+
+  .products-container .el-wrapper .info-inner {
+    position: static !important;
+    bottom: auto !important;
+    width: 100%;
+  }
+
+  /* ما يتحركش الاسم لفوق وما تضببش الصورة مع hover */
+  .products-container .el-wrapper:hover .img-info {
+    bottom: 0 !important;
+  }
+
+  .products-container .el-wrapper:hover .info-inner {
+    bottom: auto !important;
+  }
+
+  .products-container .el-wrapper:hover .img {
+    filter: none !important;
+    opacity: 1 !important;
+  }
+}
