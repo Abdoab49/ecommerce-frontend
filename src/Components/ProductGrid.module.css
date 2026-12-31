@@ -450,3 +450,45 @@
         font-size: 12px;
     }
 }
+
+/* توسيط معلومات وثمن المنتج */
+.card__body {
+  width: 100%;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.priceContainer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 10px;
+  text-align: center;
+}
+
+/* إطار ثابت للصورة */
+.card__imageWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: clamp(150px, 45vw, 230px);
+  overflow: hidden;
+  background: #fff;
+}
+
+/* الصورة كاملة بلا قصّ */
+.card__imageWrapper .card__img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 8px;
+  object-fit: contain !important;
+  object-position: center;
+}
