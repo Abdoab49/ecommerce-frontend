@@ -13,7 +13,6 @@ import ProductGrid from './ProductGrid';
 
 gsap.registerPlugin(MorphSVGPlugin);
 
-// مستويات الزوم: عادي، 1.5x، 2x، 2.5x
 const ZOOM_LEVELS = [1, 1.5, 2, 2.5];
 
 const productImages = {
@@ -258,6 +257,9 @@ const uniqueImages = (images) => [
   ...new Set(images.filter(Boolean))
 ];
 
+const clamp = (value, min, max) =>
+  Math.min(Math.max(value, min), max);
+
 const SizeSelection = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -275,14 +277,18 @@ const SizeSelection = () => {
   const [currentImage, setCurrentImage] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(0);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
 
   const isZoomed = zoomLevel > 0;
 
   const buttonRef = useRef(null);
   const morphRef = useRef(null);
   const shirtRef = useRef(null);
-  const touchStartRef = useRef(null);
-  const lastSwipeRef = useRef(0);
+
+  const imageFrameRef = useRef(null);
+  const mainImageRef = useRef(null);
+  const dragRef = useRef(null);
+  const ignoreClickUntilRef = useRef(0);
 
   const zoomActionLabel =
     zoomLevel === 0
@@ -296,6 +302,8 @@ const SizeSelection = () => {
     setSelectedSize('');
     setIsSizeRequired(false);
     setZoomLevel(0);
+    setPan({ x: 0, y: 0 });
+    dragRef.current = null;
   }, [
     product?.id,
     product?.source,
@@ -492,16 +500,22 @@ const SizeSelection = () => {
   };
 
   const toggleZoom = () => {
-    setZoomLevel((previous) =>
-      previous >= ZOOM_LEVELS.length - 1
+    const nextZoomLevel =
+      zoomLevel >= ZOOM_LEVELS.length - 1
         ? 0
-        : previous + 1
-    );
+        : zoomLevel + 1;
+
+    setZoomLevel(nextZoomLevel);
+
+    if (nextZoomLevel === 0) {
+      setPan({ x: 0, y: 0 });
+    }
   };
 
   const goToImage = (index) => {
     setCurrentImage(index);
     setZoomLevel(0);
+    setPan({ x: 0, y: 0 });
   };
 
   const nextImage = () => {
@@ -509,6 +523,7 @@ const SizeSelection = () => {
       (previous) => (previous + 1) % productData.images.length
     );
     setZoomLevel(0);
+    setPan({ x: 0, y: 0 });
   };
 
   const prevImage = () => {
@@ -518,63 +533,140 @@ const SizeSelection = () => {
         productData.images.length
     );
     setZoomLevel(0);
+    setPan({ x: 0, y: 0 });
   };
 
-  const handleImageTouchStart = (event) => {
-    touchStartRef.current = null;
+  const getPanLimits = (scale) => {
+    const frame = imageFrameRef.current;
+    const image = mainImageRef.current;
 
-    if (event.target?.closest?.('button')) {
-      return;
+    if (!frame || !image) {
+      return { maxX: 0, maxY: 0 };
     }
 
-    if (event.touches.length !== 1) {
-      return;
-    }
+    const frameStyle = window.getComputedStyle(frame);
 
-    const touch = event.touches[0];
+    const frameWidth = Math.max(
+      1,
+      frame.clientWidth -
+        (parseFloat(frameStyle.paddingLeft) || 0) -
+        (parseFloat(frameStyle.paddingRight) || 0)
+    );
 
-    touchStartRef.current = {
-      x: touch.clientX,
-      y: touch.clientY
+    const frameHeight = Math.max(
+      1,
+      frame.clientHeight -
+        (parseFloat(frameStyle.paddingTop) || 0) -
+        (parseFloat(frameStyle.paddingBottom) || 0)
+    );
+
+    const boxWidth = image.clientWidth || frameWidth;
+    const boxHeight = image.clientHeight || frameHeight;
+    const naturalWidth = image.naturalWidth || boxWidth;
+    const naturalHeight = image.naturalHeight || boxHeight;
+
+    const fitScale = Math.min(
+      boxWidth / naturalWidth,
+      boxHeight / naturalHeight
+    );
+
+    const imageContentWidth = naturalWidth * fitScale;
+    const imageContentHeight = naturalHeight * fitScale;
+
+    return {
+      maxX: Math.max(
+        0,
+        (imageContentWidth * scale - frameWidth) / 2
+      ),
+      maxY: Math.max(
+        0,
+        (imageContentHeight * scale - frameHeight) / 2
+      )
     };
   };
 
-  const handleImageTouchEnd = (event) => {
-    const start = touchStartRef.current;
-    touchStartRef.current = null;
+  const handlePointerDown = (event) => {
+    if (event.target?.closest?.('button')) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
 
-    if (!start || event.changedTouches.length === 0) {
-      return;
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startPanX: pan.x,
+      startPanY: pan.y,
+      wasZoomed: zoomLevel > 0
+    };
+
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Pointer capture ماشي ضروري فكل المتصفحات.
+    }
+  };
+
+  const handlePointerMove = (event) => {
+    const drag = dragRef.current;
+
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (!drag.wasZoomed) return;
+
+    const scale = ZOOM_LEVELS[zoomLevel];
+    const deltaX = event.clientX - drag.startX;
+    const deltaY = event.clientY - drag.startY;
+    const { maxX, maxY } = getPanLimits(scale);
+
+    if (event.cancelable) {
+      event.preventDefault();
     }
 
-    const touch = event.changedTouches[0];
-    const deltaX = touch.clientX - start.x;
-    const deltaY = touch.clientY - start.y;
+    setPan({
+      x: clamp(drag.startPanX + deltaX, -maxX, maxX),
+      y: clamp(drag.startPanY + deltaY, -maxY, maxY)
+    });
+  };
 
-    // نتجاهلو الحركة إلا ما كانتش swipe أفقية واضحة
+  const handlePointerUp = (event) => {
+    const drag = dragRef.current;
+
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    dragRef.current = null;
+
+    const deltaX = event.clientX - drag.startX;
+    const deltaY = event.clientY - drag.startY;
+    const movedEnough =
+      Math.hypot(deltaX, deltaY) > 8;
+
+    if (movedEnough) {
+      // باش السحب ما يتحسبش ضغطة كتزيد الزوم.
+      ignoreClickUntilRef.current = Date.now() + 350;
+    }
+
+    // بلا zoom: السحب الأفقي يبدل الصورة.
+    // مع zoom: السحب كيحرك الصورة داخل الإطار.
     if (
-      Math.abs(deltaX) < 45 ||
-      Math.abs(deltaX) < Math.abs(deltaY) * 1.2
+      !drag.wasZoomed &&
+      Math.abs(deltaX) >= 45 &&
+      Math.abs(deltaX) > Math.abs(deltaY) * 1.2
     ) {
-      return;
-    }
-
-    lastSwipeRef.current = Date.now();
-
-    if (deltaX < 0) {
-      nextImage();
-    } else {
-      prevImage();
+      if (deltaX < 0) {
+        nextImage();
+      } else {
+        prevImage();
+      }
     }
   };
 
-  const handleImageTouchCancel = () => {
-    touchStartRef.current = null;
+  const handlePointerCancel = () => {
+    dragRef.current = null;
   };
 
-  const handleImageClick = () => {
-    // ما نزيدوش zoom إلا كانت الضغطة ناتجة على swipe
-    if (Date.now() - lastSwipeRef.current < 500) {
+  const handleImageFrameClick = (event) => {
+    if (event.target?.closest?.('button')) return;
+
+    if (Date.now() < ignoreClickUntilRef.current) {
+      ignoreClickUntilRef.current = 0;
       return;
     }
 
@@ -784,14 +876,18 @@ const SizeSelection = () => {
         {/* PRODUCT IMAGE */}
         <div className={styles.imageSection}>
           <div
+            ref={imageFrameRef}
             className={`${styles.imageFrame} ${
               isZoomed ? styles.imageFrameZoomed : ''
             }`}
-            onTouchStart={handleImageTouchStart}
-            onTouchEnd={handleImageTouchEnd}
-            onTouchCancel={handleImageTouchCancel}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerCancel}
+            onClick={handleImageFrameClick}
           >
             <img
+              ref={mainImageRef}
               src={
                 productData.images[currentImage] ||
                 productData.image
@@ -801,12 +897,11 @@ const SizeSelection = () => {
                 isZoomed ? styles.productImageZoomed : ''
               }`}
               style={{
-                transform: `scale(${ZOOM_LEVELS[zoomLevel]})`
+                transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${ZOOM_LEVELS[zoomLevel]})`
               }}
               loading="eager"
               decoding="async"
               draggable={false}
-              onClick={handleImageClick}
               onKeyDown={(event) => {
                 if (
                   event.key === 'Enter' ||
@@ -842,30 +937,11 @@ const SizeSelection = () => {
               </svg>
             </button>
 
+            {/* أسهم تبديل الصور محيدين؛ التبديل بالسحب */}
             {productData.images.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  className={styles.prevBtn}
-                  onClick={prevImage}
-                  aria-label="Previous product image"
-                >
-                  ‹
-                </button>
-
-                <button
-                  type="button"
-                  className={styles.nextBtn}
-                  onClick={nextImage}
-                  aria-label="Next product image"
-                >
-                  ›
-                </button>
-
-                <div className={styles.imageCounter}>
-                  {currentImage + 1} / {productData.images.length}
-                </div>
-              </>
+              <div className={styles.imageCounter}>
+                {currentImage + 1} / {productData.images.length}
+              </div>
             )}
           </div>
 
@@ -1014,17 +1090,14 @@ const SizeSelection = () => {
                     d="M1 2.5H6L10 18.5H25.5L28.5 7.5L7.5 7.5"
                     className={styles.shape}
                   />
-
                   <path
                     d="M11.5 25C12.6046 25 13.5 24.1046 13.5 23C13.5 21.8954 12.6046 21 11.5 21C10.3954 21 9.5 21.8954 9.5 23C9.5 24.1046 10.3954 25 11.5 25Z"
                     className={styles.wheel}
                   />
-
                   <path
                     d="M24 25C25.1046 25 26 24.1046 26 23C26 21.8954 25.1046 21 24 21C22.8954 21 22 21.8954 22 23C22 24.1046 22.8954 25 24 25Z"
                     className={styles.wheel}
                   />
-
                   <path
                     d="M14.5 13.5L16.5 15.5L21.5 10.5"
                     className={styles.tick}
