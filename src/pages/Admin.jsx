@@ -1,13 +1,10 @@
+// src/pages/Admin.jsx
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './Admin.module.css';
-import { enablePushNotifications } from '../utils/pushNotifications';
-
-const API_URL = 'https://backend-3lyx.onrender.com';
 
 const Admin = () => {
   const navigate = useNavigate();
-
   const [password, setPassword] = useState('');
   const [token, setToken] = useState(localStorage.getItem('admin_token') || '');
   const [orders, setOrders] = useState([]);
@@ -18,51 +15,80 @@ const Admin = () => {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [activePage, setActivePage] = useState('dashboard');
 
-  const [pushLoading, setPushLoading] = useState(false);
-  const [pushEnabled, setPushEnabled] = useState(false);
-  const [pushMessage, setPushMessage] = useState('');
-  const [pushMessageIsError, setPushMessageIsError] = useState(false);
-
+  // ============================================
   // LOGIN
+  // ============================================
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_URL}/api/admin/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
-      });
+      const response = await fetch(
+        'https://backend-3lyx.onrender.com/api/admin/login',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        }
+      );
 
-      const data = await response.json();
+      const rawResponse = await response.text();
+      let data = {};
 
-      if (data.success) {
-        setToken(data.token);
-        localStorage.setItem('admin_token', data.token);
-        setPassword('');
-      } else {
-        setError(data.message || 'Password ghalat');
+      try {
+        data = rawResponse ? JSON.parse(rawResponse) : {};
+      } catch {
+        throw new Error(
+          `Backend رجّع جواب غير مفهوم (HTTP ${response.status})`
+        );
       }
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || `خطأ من السيرفر (${response.status})`
+        );
+      }
+
+      if (data.success !== true) {
+        throw new Error(
+          data.message || 'الـbackend ما رجّعش success: true'
+        );
+      }
+
+      if (typeof data.token !== 'string' || !data.token) {
+        throw new Error('الدخول تقبل، ولكن الـbackend ما رجّعش token');
+      }
+
+      localStorage.setItem('admin_token', data.token);
+      setToken(data.token);
+      setPassword('');
     } catch (err) {
-      setError('Mochkil f connection');
+      console.error('Admin login error:', err);
+
+      setError(
+        err instanceof TypeError
+          ? 'ما قدرش يتاصل بالـbackend؛ تحقق من الاتصال أو CORS أو Render.'
+          : err.message || 'وقع مشكل فالدخول'
+      );
     } finally {
       setLoading(false);
     }
   };
 
+  // ============================================
   // LOGOUT
+  // ============================================
   const handleLogout = () => {
     setToken('');
     localStorage.removeItem('admin_token');
     setOrders([]);
-    setPushEnabled(false);
-    setPushMessage('');
     navigate('/');
   };
 
+  // ============================================
   // FETCH ORDERS
+  // ============================================
   useEffect(() => {
     if (!token) return;
 
@@ -72,7 +98,7 @@ const Admin = () => {
 
       try {
         const response = await fetch(
-          `${API_URL}/api/admin/orders?token=${encodeURIComponent(token)}`
+          `https://backend-3lyx.onrender.com/api/admin/orders?token=${token}`
         );
 
         if (!response.ok) {
@@ -81,14 +107,13 @@ const Admin = () => {
             localStorage.removeItem('admin_token');
             throw new Error('Token expired');
           }
-
           throw new Error('Failed to fetch orders');
         }
 
         const data = await response.json();
         setOrders(Array.isArray(data) ? data : []);
       } catch (err) {
-        console.error('Error fetching orders:', err);
+        console.error('Error:', err);
         setError(err.message);
       } finally {
         setLoading(false);
@@ -98,82 +123,25 @@ const Admin = () => {
     fetchOrders();
   }, [token]);
 
-  // CHECK IF THIS DEVICE ALREADY HAS A PUSH SUBSCRIPTION
-  useEffect(() => {
-    let isMounted = true;
-
-    if (!token) {
-      setPushEnabled(false);
-      return () => {
-        isMounted = false;
-      };
-    }
-
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-      return () => {
-        isMounted = false;
-      };
-    }
-
-    const checkSubscription = async () => {
-      try {
-        const registration = await navigator.serviceWorker.getRegistration();
-        const subscription = registration
-          ? await registration.pushManager.getSubscription()
-          : null;
-
-        if (isMounted) {
-          setPushEnabled(Boolean(subscription));
-        }
-      } catch (err) {
-        console.error('Could not check push subscription:', err);
-      }
-    };
-
-    checkSubscription();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [token]);
-
-  // ENABLE PUSH NOTIFICATIONS
-  const handleEnablePush = async () => {
-    setPushLoading(true);
-    setPushMessage('');
-    setPushMessageIsError(false);
-
-    try {
-      await enablePushNotifications(token);
-      setPushEnabled(true);
-      setPushMessage('Notifications dyal commandes tفعّلات f had téléphone ✅');
-    } catch (err) {
-      console.error('Push notification error:', err);
-      setPushEnabled(false);
-      setPushMessage(err.message || 'Mochkil f activation dyal notifications');
-      setPushMessageIsError(true);
-    } finally {
-      setPushLoading(false);
-    }
-  };
-
-  // UPDATE ORDER STATUS
+  // ============================================
+  // UPDATE STATUS
+  // ============================================
   const updateStatus = async (orderId, newStatus) => {
     try {
       const response = await fetch(
-        `${API_URL}/api/admin/orders/${orderId}/status?token=${encodeURIComponent(token)}`,
+        `https://backend-3lyx.onrender.com/api/admin/orders/${orderId}/status?token=${token}`,
         {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: newStatus }),
+          body: JSON.stringify({ status: newStatus })
         }
       );
 
       const data = await response.json();
 
       if (data.success) {
-        setOrders((prev) =>
-          prev.map((order) =>
+        setOrders(prev =>
+          prev.map(order =>
             order._id === orderId ? { ...order, status: newStatus } : order
           )
         );
@@ -184,7 +152,9 @@ const Admin = () => {
     }
   };
 
-  // DOWNLOAD / PRINT INVOICE
+  // ============================================
+  // DOWNLOAD INVOICE
+  // ============================================
   const handleDownloadInvoice = (order) => {
     const orderId = String(order._id || order.id || '');
     const items = Array.isArray(order.items) ? order.items : [];
@@ -193,10 +163,8 @@ const Admin = () => {
 
     const formatDate = (date) => {
       if (!date) return '—';
-
       const d = new Date(date);
       if (Number.isNaN(d.getTime())) return '—';
-
       return (
         d.toLocaleDateString('en-GB', {
           day: '2-digit',
@@ -212,35 +180,23 @@ const Admin = () => {
     };
 
     const subtotal = items.reduce(
-      (sum, item) =>
-        sum + Number(item.price || 0) * Number(item.quantity || 1),
+      (sum, i) => sum + Number(i.price || 0) * Number(i.quantity || 1),
       0
     );
-
     const shippingFee = subtotal > 500 ? 0 : subtotal > 0 ? 20 : 0;
     const total = Number(order.totalAmount || subtotal + shippingFee);
 
     const itemsHTML = items
       .map(
         (item) => `
-          <tr>
-            <td style="padding: 10px; border: 1px solid #ddd;">
-              ${item.name || 'Product'}
-            </td>
-            <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">
-              ${item.size || '—'}
-            </td>
-            <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">
-              ${item.quantity || 1}
-            </td>
-            <td style="padding: 10px; border: 1px solid #ddd; text-align: right;">
-              ${Number(item.price || 0).toFixed(2)} DH
-            </td>
-            <td style="padding: 10px; border: 1px solid #ddd; text-align: right;">
-              ${(Number(item.price || 0) * Number(item.quantity || 1)).toFixed(2)} DH
-            </td>
-          </tr>
-        `
+        <tr>
+          <td style="padding: 10px; border: 1px solid #ddd;">${item.name || 'Product'}</td>
+          <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">${item.size || '—'}</td>
+          <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">${item.quantity || 1}</td>
+          <td style="padding: 10px; border: 1px solid #ddd; text-align: right;">${Number(item.price || 0).toFixed(2)} DH</td>
+          <td style="padding: 10px; border: 1px solid #ddd; text-align: right;">${(Number(item.price || 0) * Number(item.quantity || 1)).toFixed(2)} DH</td>
+        </tr>
+      `
       )
       .join('');
 
@@ -253,22 +209,22 @@ const Admin = () => {
         <style>
           @import url('https://fonts.googleapis.com/css2?family=Libre+Caslon+Condensed:ital,wght@0,400..700;1,400..700&display=swap');
 
-          * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+          * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
             font-family: 'Libre Caslon Condensed', serif;
             font-optical-sizing: auto;
           }
 
-          body {
+          body { 
             font-family: 'Libre Caslon Condensed', serif;
             font-optical-sizing: auto;
             font-weight: 400;
             font-style: normal;
-            padding: 40px;
-            color: #000;
-            background: #fff;
+            padding: 40px; 
+            color: #000; 
+            background: #fff; 
           }
 
           .logo-section {
@@ -286,69 +242,69 @@ const Admin = () => {
             display: block;
           }
 
-          .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            border-bottom: 2px solid #000;
-            padding-bottom: 20px;
-            margin-bottom: 30px;
+          .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-start; 
+            border-bottom: 2px solid #000; 
+            padding-bottom: 20px; 
+            margin-bottom: 30px; 
           }
 
-          .brand {
-            font-size: 22px;
+          .brand { 
+            font-size: 22px; 
             font-weight: 700;
-            letter-spacing: 0.02em;
+            letter-spacing: 0.02em; 
             font-family: 'Libre Caslon Condensed', serif;
           }
 
-          .invoice-label {
-            font-size: 14px;
-            color: #666;
+          .invoice-label { 
+            font-size: 14px; 
+            color: #666; 
             font-family: 'Libre Caslon Condensed', serif;
             font-weight: 400;
           }
 
-          .invoice-id {
-            font-size: 20px;
+          .invoice-id { 
+            font-size: 20px; 
             font-weight: 700;
             font-family: 'Libre Caslon Condensed', serif;
             letter-spacing: 0.02em;
           }
 
-          .section {
-            margin-bottom: 24px;
+          .section { 
+            margin-bottom: 24px; 
           }
 
-          .section h3 {
-            font-size: 13px;
-            color: #666;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            margin-bottom: 10px;
+          .section h3 { 
+            font-size: 13px; 
+            color: #666; 
+            text-transform: uppercase; 
+            letter-spacing: 0.1em; 
+            margin-bottom: 10px; 
             font-family: 'Libre Caslon Condensed', serif;
             font-weight: 700;
           }
 
-          .section p {
-            font-size: 14px;
-            margin: 4px 0;
+          .section p { 
+            font-size: 14px; 
+            margin: 4px 0; 
             font-family: 'Libre Caslon Condensed', serif;
             font-weight: 400;
           }
 
-          table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
+          table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin: 20px 0; 
           }
 
-          table th {
-            background: #f3f4f6;
-            padding: 10px;
-            border: 1px solid #ddd;
-            text-align: left;
-            font-size: 13px;
+          table th { 
+            background: #f3f4f6; 
+            padding: 10px; 
+            border: 1px solid #ddd; 
+            text-align: left; 
+            font-size: 13px; 
             font-family: 'Libre Caslon Condensed', serif;
             font-weight: 700;
           }
@@ -455,29 +411,27 @@ const Admin = () => {
             font-weight: 700;
           }
 
-          .footer {
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 1px solid #ddd;
-            text-align: center;
-            font-size: 12px;
-            color: #999;
+          .footer { 
+            margin-top: 40px; 
+            padding-top: 20px; 
+            border-top: 1px solid #ddd; 
+            text-align: center; 
+            font-size: 12px; 
+            color: #999; 
             font-family: 'Libre Caslon Condensed', serif;
             font-weight: 400;
           }
 
-          @media print {
-            body {
-              padding: 20px;
-            }
+          @media print { 
+            body { padding: 20px; } 
           }
         </style>
       </head>
       <body>
         <div class="logo-section">
-          <img
-            src="https://www.lanada.shop/Assets/logo1.png"
-            alt="LANADA Logo"
+          <img 
+            src="https://www.lanada.shop/Assets/logo1.png" 
+            alt="LANADA Logo" 
             class="logo-img"
           />
         </div>
@@ -489,9 +443,7 @@ const Admin = () => {
           </div>
           <div style="text-align: right;">
             <div class="invoice-id">#${orderId.slice(-8).toUpperCase()}</div>
-            <div class="invoice-label" style="margin-top: 6px;">
-              ${formatDate(orderDate)}
-            </div>
+            <div class="invoice-label" style="margin-top: 6px;">${formatDate(orderDate)}</div>
           </div>
         </div>
 
@@ -499,10 +451,7 @@ const Admin = () => {
           <h3>Customer</h3>
           <p><strong>${shipping.fullName || '—'}</strong></p>
           <p>Phone: ${shipping.phone || '—'}</p>
-          <p>
-            Address:
-            ${[shipping.street, shipping.city, shipping.region].filter(Boolean).join(', ') || '—'}
-          </p>
+          <p>Address: ${[shipping.street, shipping.city, shipping.region].filter(Boolean).join(', ') || '—'}</p>
         </div>
 
         <div class="section">
@@ -539,16 +488,16 @@ const Admin = () => {
         </div>
 
         <div class="qr-section">
-          <img
+          <img 
             src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(
               `https://lanada.shop/orders?tracking=${orderId.slice(-8).toUpperCase()}`
-            )}"
-            alt="QR Code — Track Order"
+            )}" 
+            alt="QR Code — Track Order" 
           />
           <div class="qr-text">
             <p class="qr-label">Scan to track</p>
             <p class="qr-title">Track your order online</p>
-            <p class="qr-url">www.lanada.shop/orders</p>
+            <p class="qr-url">www.lanada.shop</p>
             <p class="qr-id">#${orderId.slice(-8).toUpperCase()}</p>
           </div>
         </div>
@@ -561,7 +510,6 @@ const Admin = () => {
     `;
 
     const printWindow = window.open('', '_blank', 'width=800,height=900');
-
     if (printWindow) {
       printWindow.document.write(invoiceHTML);
       printWindow.document.close();
@@ -575,25 +523,29 @@ const Admin = () => {
     }
   };
 
+  // ============================================
   // FILTER
-  const filteredOrders =
-    filter === 'all' ? orders : orders.filter((order) => order.status === filter);
+  // ============================================
+  const filteredOrders = filter === 'all'
+    ? orders
+    : orders.filter(o => o.status === filter);
 
+  // ============================================
   // STATS
+  // ============================================
   const stats = {
     total: orders.length,
-    pending: orders.filter((order) => order.status === 'pending').length,
-    processing: orders.filter((order) => order.status === 'processing').length,
-    shipped: orders.filter((order) => order.status === 'shipped').length,
-    delivered: orders.filter((order) => order.status === 'delivered').length,
-    cancelled: orders.filter((order) => order.status === 'cancelled').length,
-    revenue: orders.reduce(
-      (sum, order) => sum + Number(order.totalAmount || 0),
-      0
-    ),
+    pending: orders.filter(o => o.status === 'pending').length,
+    processing: orders.filter(o => o.status === 'processing').length,
+    shipped: orders.filter(o => o.status === 'shipped').length,
+    delivered: orders.filter(o => o.status === 'delivered').length,
+    cancelled: orders.filter(o => o.status === 'cancelled').length,
+    revenue: orders.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0),
   };
 
+  // ============================================
   // LOGIN PAGE
+  // ============================================
   if (!token) {
     return (
       <div className={styles.loginWrapper}>
@@ -601,7 +553,6 @@ const Admin = () => {
           <div className={styles.loginIcon}>
             <i className="fas fa-lock"></i>
           </div>
-
           <h1>Admin Login</h1>
           <p>Dkhel password dyalek</p>
 
@@ -614,7 +565,6 @@ const Admin = () => {
               className={styles.passwordInput}
               autoFocus
             />
-
             <button
               type="submit"
               className={styles.loginBtn}
@@ -630,18 +580,16 @@ const Admin = () => {
     );
   }
 
+  // ============================================
   // ADMIN DASHBOARD
+  // ============================================
   return (
-    <div
-      className={`${styles.dashboardWrapper} ${
-        sidebarCollapsed ? styles.sidebarCollapsed : ''
-      } ${mobileSidebarOpen ? styles.sidebarToggled : ''}`}
-    >
-      {/* SIDEBAR */}
+    <div className={`${styles.dashboardWrapper} ${sidebarCollapsed ? styles.sidebarCollapsed : ''} ${mobileSidebarOpen ? styles.sidebarToggled : ''}`}>
+
+      {/* ===== SIDEBAR ===== */}
       <aside className={styles.sidebar}>
         <div className={styles.sidebarHeader}>
           <h2>Admin Panel</h2>
-
           <button
             className={styles.toggleSidebar}
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
@@ -655,47 +603,31 @@ const Admin = () => {
             <a
               href="#"
               className={activePage === 'dashboard' ? styles.active : ''}
-              onClick={(e) => {
-                e.preventDefault();
-                setActivePage('dashboard');
-                setMobileSidebarOpen(false);
-              }}
+              onClick={(e) => { e.preventDefault(); setActivePage('dashboard'); setMobileSidebarOpen(false); }}
             >
               <i className="fas fa-home"></i> Dashboard
             </a>
           </li>
-
           <li>
             <a
               href="#"
               className={activePage === 'orders' ? styles.active : ''}
-              onClick={(e) => {
-                e.preventDefault();
-                setActivePage('orders');
-                setMobileSidebarOpen(false);
-              }}
+              onClick={(e) => { e.preventDefault(); setActivePage('orders'); setMobileSidebarOpen(false); }}
             >
               <i className="fas fa-shopping-cart"></i> Orders
             </a>
           </li>
-
           <li>
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                handleLogout();
-              }}
-            >
+            <a href="#" onClick={(e) => { e.preventDefault(); handleLogout(); }}>
               <i className="fas fa-sign-out-alt"></i> Logout
             </a>
           </li>
         </ul>
       </aside>
 
-      {/* MAIN CONTENT */}
+      {/* ===== MAIN CONTENT ===== */}
       <div className={styles.mainContent}>
-        {/* TOPBAR */}
+        {/* ===== TOPBAR ===== */}
         <nav className={styles.mainNavbar}>
           <button
             className={styles.mobileSidebarToggle}
@@ -703,13 +635,9 @@ const Admin = () => {
           >
             <i className="fas fa-bars"></i>
           </button>
-
           <a className={styles.navbarBrand} href="#">
-            {activePage === 'dashboard'
-              ? 'Dashboard Overview'
-              : 'Orders Management'}
+            {activePage === 'dashboard' ? 'Dashboard Overview' : 'Orders Management'}
           </a>
-
           <div className={styles.navbarRight}>
             <div className={styles.navbarUser}>
               <img
@@ -719,7 +647,6 @@ const Admin = () => {
               />
               <span>Admin</span>
             </div>
-
             <button className={styles.logoutBtnTop} onClick={handleLogout}>
               <i className="fas fa-sign-out-alt"></i>
               <span>Logout</span>
@@ -727,76 +654,13 @@ const Admin = () => {
           </div>
         </nav>
 
-        {/* PUSH NOTIFICATION BUTTON */}
-        <div
-          style={{
-            margin: '16px 20px 0',
-            padding: '16px',
-            border: '1px solid #e5e7eb',
-            borderRadius: '12px',
-            background: '#fff',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '12px',
-              flexWrap: 'wrap',
-            }}
-          >
-            <div>
-              <strong>Notifications dyal commandes</strong>
-              <p style={{ margin: '6px 0 0', color: '#666' }}>
-                Fa3elhom bach tweslek notification mlli tji commande jdida.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleEnablePush}
-              disabled={pushLoading}
-              style={{
-                border: 'none',
-                borderRadius: '8px',
-                padding: '12px 16px',
-                minHeight: '44px',
-                color: '#fff',
-                backgroundColor: pushEnabled ? '#167548' : '#111827',
-                cursor: pushLoading ? 'wait' : 'pointer',
-                fontWeight: 600,
-              }}
-            >
-              {pushLoading
-                ? 'Activation...'
-                : pushEnabled
-                  ? 'Réenregistrer had téléphone'
-                  : 'Activer les notifications'}
-            </button>
-          </div>
-
-          {pushMessage && (
-            <p
-              aria-live="polite"
-              style={{
-                margin: '10px 0 0',
-                color: pushMessageIsError ? '#b91c1c' : '#167548',
-              }}
-            >
-              {pushMessage}
-            </p>
-          )}
-        </div>
-
-        {/* CONTENT */}
+        {/* ===== CONTENT ===== */}
         <div className={styles.dashboardPages}>
-          {/* DASHBOARD PAGE */}
+
+          {/* ===== DASHBOARD PAGE ===== */}
           {activePage === 'dashboard' && (
             <div className={styles.dashboardPage}>
-              <h1 className={styles.pageTitle}>
-                Welcome to the Admin Dashboard
-              </h1>
+              <h1 className={styles.pageTitle}>Welcome to the Admin Dashboard</h1>
 
               <div className={styles.statsGrid}>
                 <div className={styles.statCardWrapper}>
@@ -842,18 +706,17 @@ const Admin = () => {
                         <h2>Revenue</h2>
                         <i className="fas fa-dollar-sign fa-3x"></i>
                       </div>
-                      <p className={styles.statCardValue}>
-                        {stats.revenue.toFixed(0)} DH
-                      </p>
+                      <p className={styles.statCardValue}>{stats.revenue.toFixed(0)} DH</p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* STATS TABLE */}
+              {/* ===== STATS TABLE ===== */}
               <div className={styles.card}>
-                <div className={styles.cardHeader}>Orders by Status</div>
-
+                <div className={styles.cardHeader}>
+                  Orders by Status
+                </div>
                 <div className={styles.cardBody}>
                   <table className={styles.table}>
                     <thead>
@@ -862,58 +725,38 @@ const Admin = () => {
                         <th>Count</th>
                       </tr>
                     </thead>
-
                     <tbody>
                       <tr>
                         <td>
-                          <i
-                            className="fas fa-clock"
-                            style={{ marginRight: '8px', color: '#f59e0b' }}
-                          ></i>
+                          <i className="fas fa-clock" style={{ marginRight: '8px', color: '#f59e0b' }}></i>
                           Pending
                         </td>
                         <td>{stats.pending}</td>
                       </tr>
-
                       <tr>
                         <td>
-                          <i
-                            className="fas fa-cog"
-                            style={{ marginRight: '8px', color: '#27aa80' }}
-                          ></i>
+                          <i className="fas fa-cog" style={{ marginRight: '8px', color: '#27aa80' }}></i>
                           Processing
                         </td>
                         <td>{stats.processing}</td>
                       </tr>
-
                       <tr>
                         <td>
-                          <i
-                            className="fas fa-truck"
-                            style={{ marginRight: '8px', color: '#8b5cf6' }}
-                          ></i>
+                          <i className="fas fa-truck" style={{ marginRight: '8px', color: '#8b5cf6' }}></i>
                           Shipped
                         </td>
                         <td>{stats.shipped}</td>
                       </tr>
-
                       <tr>
                         <td>
-                          <i
-                            className="fas fa-check-circle"
-                            style={{ marginRight: '8px', color: '#10b981' }}
-                          ></i>
+                          <i className="fas fa-check-circle" style={{ marginRight: '8px', color: '#10b981' }}></i>
                           Delivered
                         </td>
                         <td>{stats.delivered}</td>
                       </tr>
-
                       <tr>
                         <td>
-                          <i
-                            className="fas fa-times-circle"
-                            style={{ marginRight: '8px', color: '#ef4444' }}
-                          ></i>
+                          <i className="fas fa-times-circle" style={{ marginRight: '8px', color: '#ef4444' }}></i>
                           Cancelled
                         </td>
                         <td>{stats.cancelled}</td>
@@ -925,67 +768,50 @@ const Admin = () => {
             </div>
           )}
 
-          {/* ORDERS PAGE */}
+          {/* ===== ORDERS PAGE ===== */}
           {activePage === 'orders' && (
             <div className={styles.dashboardPage}>
               <h1 className={styles.pageTitle}>Orders Management</h1>
 
-              {/* FILTERS */}
+              {/* Filters */}
               <div className={styles.filters}>
                 <button
-                  className={`${styles.filterBtn} ${
-                    filter === 'all' ? styles.active : ''
-                  }`}
+                  className={`${styles.filterBtn} ${filter === 'all' ? styles.active : ''}`}
                   onClick={() => setFilter('all')}
                 >
                   <i className="fas fa-list"></i>
                   Tous ({orders.length})
                 </button>
-
                 <button
-                  className={`${styles.filterBtn} ${
-                    filter === 'pending' ? styles.active : ''
-                  }`}
+                  className={`${styles.filterBtn} ${filter === 'pending' ? styles.active : ''}`}
                   onClick={() => setFilter('pending')}
                 >
                   <i className="fas fa-clock"></i>
                   En attente ({stats.pending})
                 </button>
-
                 <button
-                  className={`${styles.filterBtn} ${
-                    filter === 'processing' ? styles.active : ''
-                  }`}
+                  className={`${styles.filterBtn} ${filter === 'processing' ? styles.active : ''}`}
                   onClick={() => setFilter('processing')}
                 >
                   <i className="fas fa-cog"></i>
                   En cours ({stats.processing})
                 </button>
-
                 <button
-                  className={`${styles.filterBtn} ${
-                    filter === 'shipped' ? styles.active : ''
-                  }`}
+                  className={`${styles.filterBtn} ${filter === 'shipped' ? styles.active : ''}`}
                   onClick={() => setFilter('shipped')}
                 >
                   <i className="fas fa-truck"></i>
                   Expédiées ({stats.shipped})
                 </button>
-
                 <button
-                  className={`${styles.filterBtn} ${
-                    filter === 'delivered' ? styles.active : ''
-                  }`}
+                  className={`${styles.filterBtn} ${filter === 'delivered' ? styles.active : ''}`}
                   onClick={() => setFilter('delivered')}
                 >
                   <i className="fas fa-check-circle"></i>
                   Livrées ({stats.delivered})
                 </button>
-
                 <button
-                  className={`${styles.filterBtn} ${
-                    filter === 'cancelled' ? styles.active : ''
-                  }`}
+                  className={`${styles.filterBtn} ${filter === 'cancelled' ? styles.active : ''}`}
                   onClick={() => setFilter('cancelled')}
                 >
                   <i className="fas fa-times-circle"></i>
@@ -993,9 +819,7 @@ const Admin = () => {
                 </button>
               </div>
 
-              {loading && (
-                <div className={styles.adminLoading}>Chargement...</div>
-              )}
+              {loading && <div className={styles.adminLoading}>Chargement...</div>}
 
               {error && <div className={styles.adminErrorMsg}>{error}</div>}
 
@@ -1003,56 +827,42 @@ const Admin = () => {
                 <div className={styles.adminEmpty}>Ma kaynch orders</div>
               )}
 
-              {/* ORDERS LIST */}
+              {/* Orders List */}
               <div className={styles.ordersList}>
                 {filteredOrders.map((order) => (
-                  <div
-                    key={order._id}
-                    className={`${styles.orderCard} ${
-                      styles[`status_${order.status}`]
-                    }`}
-                  >
+                  <div key={order._id} className={`${styles.orderCard} ${styles[`status_${order.status}`]}`}>
+
                     <div className={styles.orderHeader}>
                       <span className={styles.orderId}>
                         #{(order._id || '').slice(-6).toUpperCase()}
                       </span>
-
-                      <span
-                        className={`${styles.orderStatus} ${
-                          styles[`status_${order.status}`]
-                        }`}
-                      >
+                      <span className={`${styles.orderStatus} ${styles[`status_${order.status}`]}`}>
                         {order.status === 'pending' && (
                           <>
                             <i className="fas fa-clock"></i> En attente
                           </>
                         )}
-
                         {order.status === 'processing' && (
                           <>
                             <i className="fas fa-cog"></i> En cours
                           </>
                         )}
-
                         {order.status === 'shipped' && (
                           <>
                             <i className="fas fa-truck"></i> Expédiée
                           </>
                         )}
-
                         {order.status === 'delivered' && (
                           <>
                             <i className="fas fa-check-circle"></i> Livrée
                           </>
                         )}
-
                         {order.status === 'cancelled' && (
                           <>
                             <i className="fas fa-times-circle"></i> Annulée
                           </>
                         )}
                       </span>
-
                       <span className={styles.orderDate}>
                         {new Date(order.createdAt).toLocaleDateString('fr-FR')}
                       </span>
@@ -1062,29 +872,19 @@ const Admin = () => {
                       <h3>
                         <i className="fas fa-user"></i> Client
                       </h3>
-
-                      <p>
-                        <strong>
-                          {order.shippingAddress?.fullName || '-'}
-                        </strong>
-                      </p>
-
+                      <p><strong>{order.shippingAddress?.fullName || '-'}</strong></p>
                       <p>
                         <i className="fas fa-phone"></i>{' '}
                         {order.shippingAddress?.phone || '-'}
                       </p>
-
                       <p>
                         <i className="fas fa-city"></i>{' '}
-                        {order.shippingAddress?.city || '-'} —{' '}
-                        {order.shippingAddress?.region || '-'}
+                        {order.shippingAddress?.city || '-'} — {order.shippingAddress?.region || '-'}
                       </p>
-
                       <p>
                         <i className="fas fa-map-marker-alt"></i>{' '}
                         {order.shippingAddress?.street || '-'}
                       </p>
-
                       <p className={styles.userId}>
                         <i className="fas fa-id-badge"></i> {order.userId || '-'}
                       </p>
@@ -1092,29 +892,15 @@ const Admin = () => {
 
                     <div className={styles.orderItems}>
                       <h3>
-                        <i className="fas fa-shopping-bag"></i> Produits (
-                        {order.items?.length || 0})
+                        <i className="fas fa-shopping-bag"></i> Produits ({order.items?.length || 0})
                       </h3>
-
-                      {order.items?.map((item, index) => (
-                        <div key={index} className={styles.orderItem}>
-                          <img
-                            src={
-                              item.image ||
-                              '/Assets/ShoeStore/tshirt1.png'
-                            }
-                            alt={item.name || 'Product'}
-                          />
-
+                      {order.items?.map((item, i) => (
+                        <div key={i} className={styles.orderItem}>
+                          <img src={item.image || '/Assets/ShoeStore/tshirt1.png'} alt={item.name} />
                           <div>
-                            <p>
-                              <strong>{item.name}</strong>
-                            </p>
-                            <p>
-                              Qté: {item.quantity} • Taille: {item.size || 'M'}
-                            </p>
+                            <p><strong>{item.name}</strong></p>
+                            <p>Qté: {item.quantity} • Taille: {item.size || 'M'}</p>
                           </div>
-
                           <span>{item.price} DH</span>
                         </div>
                       ))}
@@ -1125,25 +911,20 @@ const Admin = () => {
                       <strong>{order.totalAmount || 0} DH</strong>
                     </div>
 
-                    {/* ACTIONS */}
+                    {/* Actions */}
                     <div className={styles.orderActions}>
                       {order.status === 'pending' && (
                         <>
                           <button
                             className={`${styles.btn} ${styles.btnConfirm}`}
-                            onClick={() =>
-                              updateStatus(order._id, 'processing')
-                            }
+                            onClick={() => updateStatus(order._id, 'processing')}
                           >
                             <i className="fas fa-check"></i>
                             Confirmer
                           </button>
-
                           <button
                             className={`${styles.btn} ${styles.btnReject}`}
-                            onClick={() =>
-                              updateStatus(order._id, 'cancelled')
-                            }
+                            onClick={() => updateStatus(order._id, 'cancelled')}
                           >
                             <i className="fas fa-times"></i>
                             Annuler
@@ -1182,7 +963,7 @@ const Admin = () => {
                           <i className="fas fa-times-circle"></i> Annulée
                         </span>
                       )}
-
+                      
                       <button
                         className={`${styles.btn} ${styles.btnInvoice}`}
                         onClick={() => handleDownloadInvoice(order)}
@@ -1201,11 +982,13 @@ const Admin = () => {
                         <i className="fas fa-file-invoice"></i> Invoice
                       </button>
                     </div>
+
                   </div>
                 ))}
               </div>
             </div>
           )}
+
         </div>
       </div>
     </div>
