@@ -9,57 +9,57 @@ const ShoeSport = ({ sortOption = 'default' }) => {
     const products = [
         {
             id: 1,
-            name: 'Real Madrid',
-            img: '/Assets/ShoeStore/sport1.png',
+            name: 'T-Shirt Raja CA',
+            img: '/Assets/jersey/raja1.png',
             images: [
-                '/Assets/ShoeStore/sport1.png',
-                '/Assets/ShoeStore/sport2.png',
-                '/Assets/ShoeStore/sport3.png'
+                '/Assets/jersey/raja12.png',
+                '/Assets/jersey/raja12.png',
+                '/Assets/jersey/raja12.png'
             ],
             sizes: 'S, M, L, XL',
-            company: 'ADIDAS',
+            company: 'UMBRO',
             price: 250,
             old_price: 300
         },
         {
             id: 2,
-            name: 'T-Shirt Football Pro',
-            img: '/Assets/ShoeStore/tshirt2.png',
+            name: 'T-Shirt Raja CA CAF',
+            img: '/Assets/jersey/raja2.png',
             images: [
-                '/Assets/ShoeStore/tshirt2.png',
-                '/Assets/ShoeStore/tshirt2_2.png',
-                '/Assets/ShoeStore/tshirt2_3.png'
+                '/Assets/jersey/raja2.png',
+                '/Assets/jersey/raja2.png',
+                '/Assets/jersey/raja2.png'
             ],
             sizes: 'S, M, L, XL',
-            company: 'YEEZY',
+            company: 'UMBRO',
             price: 180,
             old_price: 220
         },
         {
             id: 3,
-            name: 'T-Shirt Basketball Elite',
-            img: '/Assets/ShoeStore/tshirt3.png',
+            name: 'T-Shirt Wydad AC',
+            img: '/Assets/jersey/wydad1.png',
             images: [
-                '/Assets/ShoeStore/tshirt3.png',
-                '/Assets/ShoeStore/tshirt3_2.png',
-                '/Assets/ShoeStore/tshirt3_3.png'
+                '/Assets/jersey/wydad1.png',
+                '/Assets/jersey/wydad1.png',
+                '/Assets/jersey/wydad1.png'
             ],
             sizes: 'S, M, L, XL',
-            company: 'YEEZY',
+            company: 'KAPPA',
             price: 170,
             old_price: 200
         },
         {
             id: 4,
-            name: 'T-Shirt Football Classic',
-            img: '/Assets/ShoeStore/tshirt4.png',
+            name: 'T-Shirt Wydad AC',
+            img: '/Assets/jersey/wydad2.png',
             images: [
-                '/Assets/ShoeStore/tshirt4.png',
-                '/Assets/ShoeStore/tshirt4_2.png',
-                '/Assets/ShoeStore/tshirt4_3.png'
+                '/Assets/jersey/wydad2.png',
+                '/Assets/jersey/wydad2.png',
+                '/Assets/jersey/wydad2.png'
             ],
             sizes: 'S, M, L, XL',
-            company: 'YEEZY',
+            company: 'KAPPA',
             price: 160,
             old_price: 200
         },
