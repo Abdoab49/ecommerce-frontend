@@ -61,7 +61,7 @@ const formatPrice = (price) =>
 const SPREAD = 250;
 const DEPTH = 190;
 const ANGLE = 36;
-const VISIBLE = 2;
+const VISIBLE = 1;
 
 export default function ClothesCarousel({ cartCount: externalCartCount }) {
   const { addToCart, cartItems } = useContext(ShopContext);
