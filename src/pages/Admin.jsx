@@ -16,7 +16,7 @@ const Admin = () => {
   const [activePage, setActivePage] = useState('dashboard');
 
   // ============================================
-  // ✅ LOGIN
+  // LOGIN
   // ============================================
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -24,30 +24,60 @@ const Admin = () => {
     setLoading(true);
 
     try {
-      const response = await fetch('https://backend-3lyx.onrender.com/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password })
-      });
+      const response = await fetch(
+        'https://backend-3lyx.onrender.com/api/admin/login',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        }
+      );
 
-      const data = await response.json();
+      const rawResponse = await response.text();
+      let data = {};
 
-      if (data.success) {
-        setToken(data.token);
-        localStorage.setItem('admin_token', data.token);
-        setPassword('');
-      } else {
-        setError(data.message || 'Password ghalat');
+      try {
+        data = rawResponse ? JSON.parse(rawResponse) : {};
+      } catch {
+        throw new Error(
+          `Backend رجّع جواب غير مفهوم (HTTP ${response.status})`
+        );
       }
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || `خطأ من السيرفر (${response.status})`
+        );
+      }
+
+      if (data.success !== true) {
+        throw new Error(
+          data.message || 'الـbackend ما رجّعش success: true'
+        );
+      }
+
+      if (typeof data.token !== 'string' || !data.token) {
+        throw new Error('الدخول تقبل، ولكن الـbackend ما رجّعش token');
+      }
+
+      localStorage.setItem('admin_token', data.token);
+      setToken(data.token);
+      setPassword('');
     } catch (err) {
-      setError('Mochkil f connection');
+      console.error('Admin login error:', err);
+
+      setError(
+        err instanceof TypeError
+          ? 'ما قدرش يتاصل بالـbackend؛ تحقق من الاتصال أو CORS أو Render.'
+          : err.message || 'وقع مشكل فالدخول'
+      );
     } finally {
       setLoading(false);
     }
   };
 
   // ============================================
-  // ✅ LOGOUT
+  // LOGOUT
   // ============================================
   const handleLogout = () => {
     setToken('');
@@ -57,7 +87,7 @@ const Admin = () => {
   };
 
   // ============================================
-  // ✅ FETCH ORDERS
+  // FETCH ORDERS
   // ============================================
   useEffect(() => {
     if (!token) return;
@@ -94,7 +124,7 @@ const Admin = () => {
   }, [token]);
 
   // ============================================
-  // ✅ UPDATE STATUS
+  // UPDATE STATUS
   // ============================================
   const updateStatus = async (orderId, newStatus) => {
     try {
@@ -123,7 +153,7 @@ const Admin = () => {
   };
 
   // ============================================
-  // ✅ DOWNLOAD INVOICE
+  // DOWNLOAD INVOICE
   // ============================================
   const handleDownloadInvoice = (order) => {
     const orderId = String(order._id || order.id || '');
@@ -467,7 +497,7 @@ const Admin = () => {
           <div class="qr-text">
             <p class="qr-label">Scan to track</p>
             <p class="qr-title">Track your order online</p>
-            <p class="qr-url">www.lanada.shop/orders</p>
+            <p class="qr-url">www.lanada.shop</p>
             <p class="qr-id">#${orderId.slice(-8).toUpperCase()}</p>
           </div>
         </div>
@@ -494,14 +524,14 @@ const Admin = () => {
   };
 
   // ============================================
-  // ✅ FILTER
+  // FILTER
   // ============================================
   const filteredOrders = filter === 'all'
     ? orders
     : orders.filter(o => o.status === filter);
 
   // ============================================
-  // ✅ STATS
+  // STATS
   // ============================================
   const stats = {
     total: orders.length,
@@ -514,7 +544,7 @@ const Admin = () => {
   };
 
   // ============================================
-  // ✅ LOGIN PAGE
+  // LOGIN PAGE
   // ============================================
   if (!token) {
     return (
@@ -551,7 +581,7 @@ const Admin = () => {
   }
 
   // ============================================
-  // ✅ ADMIN DASHBOARD
+  // ADMIN DASHBOARD
   // ============================================
   return (
     <div className={`${styles.dashboardWrapper} ${sidebarCollapsed ? styles.sidebarCollapsed : ''} ${mobileSidebarOpen ? styles.sidebarToggled : ''}`}>
@@ -934,14 +964,13 @@ const Admin = () => {
                         </span>
                       )}
                       
-                      {/* ✅ Button Download Invoice — Nefs ma9asat dyal Confirmer/Annuler */}
                       <button
                         className={`${styles.btn} ${styles.btnInvoice}`}
                         onClick={() => handleDownloadInvoice(order)}
                         style={{
                           backgroundColor: '#000000',
                           color: '#ffffff',
-                          flex: '1 1 100%',      /* ✅ Kayakhod 100% f sater jdid, w nefs tol */
+                          flex: '1 1 100%',
                           marginTop: '10px',
                           marginLeft: 0,
                           display: 'flex',
