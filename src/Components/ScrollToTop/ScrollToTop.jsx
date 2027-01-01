@@ -1,38 +1,27 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const ScrollToTop = () => {
+function ScrollToTop() {
   const location = useLocation();
-  const prevLocation = useRef('');
 
+  // كنمنعو المتصفح يرجع بوحدو للبلاصة القديمة
+  useEffect(() => {
+    if (!('scrollRestoration' in window.history)) return;
+
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+
+    return () => {
+      window.history.scrollRestoration = previous;
+    };
+  }, []);
+
+  // كنطلعو للفوق مع كل تنقّل
   useLayoutEffect(() => {
-    // ✅ مفتاح فريد لكل navigation
-    const currentKey = location.pathname + (location.state?.product?.id || '');
-
-    // ✅ Shop (/) — ما كيديرش شي حاجة
-    if (location.pathname === '/') {
-      prevLocation.current = currentKey;
-      return;
-    }
-
-    // ✅ إلا كان نفس location → ما كيديرش شي حاجة
-    if (prevLocation.current === currentKey) return;
-
-    // ✅ scroll فوري بلا animation
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: 'instant'
-    });
-
-    // ✅ احتياط للمتصفحات
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-
-    prevLocation.current = currentKey;
-  }, [location]);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [location.key]);
 
   return null;
-};
+}
 
 export default ScrollToTop;
