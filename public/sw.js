@@ -1,38 +1,70 @@
-self.addEventListener('push', (event) => {
-  let data = {};
+self.addEventListener('install', () => {
+  self.skipWaiting();
+});
 
-  try {
-    data = event.data ? event.data.json() : {};
-  } catch {
-    data = { body: event.data ? event.data.text() : '' };
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener('push', (event) => {
+  let payload = {};
+
+  if (event.data) {
+    try {
+      payload = event.data.json();
+    } catch {
+      payload = { body: event.data.text() };
+    }
   }
 
-  event.waitUntil(
-    self.registration.showNotification(data.title || 'LANADA', {
-      body: data.body || 'وصلاتك كوموند جديدة.',
-      icon: '/logo512.png',
-      badge: '/logo512.png',
-      data: { url: data.url || '/admin' },
-      tag: data.tag || 'lanada-order'
-    })
-  );
+  const title = payload.title || 'Commande jdida - LANADA';
+  const payloadData =
+    payload.data && typeof payload.data === 'object' ? payload.data : {};
+
+  const options = {
+    body: payload.body || 'Twaslat commande jdida.',
+    icon: payload.icon || '/Assets/logo1.png',
+    badge: payload.badge || '/Assets/logo1.png',
+    tag: payload.tag || 'lanada-new-order',
+    renotify: true,
+    data: {
+      ...payloadData,
+      url: payload.url || payloadData.url || '/admin',
+    },
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
 
-  const path = event.notification.data?.url || '/admin';
-  const targetUrl = new URL(path, self.location.origin).href;
+  const data = event.notification.data || {};
+  let targetUrl = new URL(data.url || '/admin', self.location.origin);
+
+  if (targetUrl.origin !== self.location.origin) {
+    targetUrl = new URL('/admin', self.location.origin);
+  }
 
   event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
-      for (const client of windows) {
-        if (client.url.startsWith(self.location.origin)) {
-          client.navigate(targetUrl);
-          return client.focus();
+    (async () => {
+      const windowClients = await self.clients.matchAll({
+        type: 'window',
+        includeUncontrolled: true,
+      });
+
+      for (const client of windowClients) {
+        if (new URL(client.url).origin === self.location.origin) {
+          if (typeof client.navigate === 'function') {
+            await client.navigate(targetUrl.href);
+          }
+
+          await client.focus();
+          return;
         }
       }
-      return clients.openWindow(targetUrl);
-    })
+
+      await self.clients.openWindow(targetUrl.href);
+    })()
   );
 });

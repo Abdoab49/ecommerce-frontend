@@ -44,7 +44,7 @@ export async function enablePushNotifications(adminToken) {
 
   if (isIOS && !isStandalone) {
     throw new Error(
-      'F iPhone, zid site l Home Screen w 7ellha men l-icon.'
+      'F iPhone: zid site l Home Screen, w 7ellha men l-icon.'
     );
   }
 
@@ -56,7 +56,7 @@ export async function enablePushNotifications(adminToken) {
 
   if (permission !== 'granted') {
     throw new Error(
-      'Ma t3tatch permission. Khass notifications ykounou mفعّلين f Settings.'
+      'Notifications ma mفعّلينش. Khassk tسمح ليهم f Settings dyal browser.'
     );
   }
 
@@ -85,20 +85,17 @@ export async function enablePushNotifications(adminToken) {
     });
   }
 
-  const saveResponse = await fetch(
-    `${API_URL}/api/admin/push-subscribe`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${adminToken}`,
-      },
-      body: JSON.stringify({
-        token: adminToken,
-        subscription: subscription.toJSON(),
-      }),
-    }
-  );
+  const saveResponse = await fetch(`${API_URL}/api/admin/push-subscribe`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${adminToken}`,
+    },
+    body: JSON.stringify({
+      token: adminToken,
+      subscription: subscription.toJSON(),
+    }),
+  });
 
   const saveData = await saveResponse.json().catch(() => ({}));
 
