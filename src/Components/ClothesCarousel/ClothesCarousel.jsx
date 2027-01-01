@@ -1,24 +1,72 @@
-
 import { useContext, useEffect, useRef, useState } from "react";
-import { PRODUCTS, SIZE_CHEST, placeholder } from "./products";
 import { ShopContext } from "../../Context/ShopContext";
 import "./ClothesCarousel.css";
 
+/* =========================================
+   المنتجات: بدّل كلشي من هنا
+========================================= */
+
+const PRODUCTS = [
+  {
+    id: 1,
+    name: "T-Shirt 1",
+    price: null, // حط الثمن هنا
+    old_price: null, // الثمن القديم
+    image: "/Assets/ShoeStore/tshirt9.png",
+    category: "T-Shirts",
+    sizes: { M: true, L: true, XL: true, XXL: true } // false = ما كاينش
+  },
+  {
+    id: 2,
+    name: "T-Shirt 2",
+    price: null,
+    old_price: null,
+    image: "/Assets/ShoeStore/tshirt21.png",
+    category: "T-Shirts",
+    sizes: { M: true, L: true, XL: true, XXL: true }
+  },
+  {
+    id: 3,
+    name: "T-Shirt 3",
+    price: null,
+    old_price: null,
+    image: "/Assets/ShoeStore/tshirt22.png",
+    category: "T-Shirts",
+    sizes: { M: true, L: true, XL: true, XXL: true }
+  }
+];
+
 const SIZES = ["M", "L", "XL", "XXL"];
+
+// دور الصدر بالسنتيمتر
+const SIZE_CHEST = { M: null, L: null, XL: null, XXL: null };
+
+const IMAGE_SIZE = 1600;
+
+// صورة احتياطية إلا ما كانتش صورة المنتج
+const placeholder = (name = "") =>
+  "data:image/svg+xml;charset=utf-8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1600">
+      <rect width="100%" height="100%" fill="#1b1b1b"/>
+      <text x="50%" y="50%" fill="#fff" font-size="90" font-family="sans-serif" text-anchor="middle">${name.replace(/[<>&]/g, "")}</text>
+    </svg>`
+  );
+
+const formatPrice = (price) =>
+  Number(price) > 0
+    ? `${Number(price).toLocaleString("fr-FR")} MAD`
+    : "Prix non défini";
 
 const SPREAD = 250;
 const DEPTH = 190;
 const ANGLE = 36;
 const VISIBLE = 2;
 
-export default function ClothesCarousel({
-  products = PRODUCTS,
-  cartCount: externalCartCount
-}) {
+export default function ClothesCarousel({ cartCount: externalCartCount }) {
   const { addToCart, cartItems } = useContext(ShopContext);
 
-  const safeProducts = Array.isArray(products) ? products : [];
-  const n = safeProducts.length;
+  const n = PRODUCTS.length;
 
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
@@ -30,8 +78,9 @@ export default function ClothesCarousel({
   const closeTimer = useRef(null);
 
   const active = n ? ((index % n) + n) % n : 0;
-  const p = safeProducts[active];
+  const p = PRODUCTS[active];
   const size = p ? picked[p.id] : null;
+  const hasPrice = Number(p?.price) > 0;
 
   // تنظيف المؤقت
   const clearCloseTimer = () => {
@@ -102,18 +151,16 @@ export default function ClothesCarousel({
   for (let offset = -VISIBLE; offset <= VISIBLE; offset++) {
     if (n === 0) break;
 
-    const productIndex = ((active + offset) % n + n) % n;
+    const productIndex = (((active + offset) % n) + n) % n;
 
     if (
-      visibleProducts.some(
-        (item) => item.productIndex === productIndex
-      )
+      visibleProducts.some((item) => item.productIndex === productIndex)
     ) {
       continue;
     }
 
     visibleProducts.push({
-      product: safeProducts[productIndex],
+      product: PRODUCTS[productIndex],
       productIndex,
       offset
     });
@@ -121,16 +168,14 @@ export default function ClothesCarousel({
 
   // إضافة المنتج للسلة
   const add = () => {
-    if (!p || !size || !p.sizes?.[size] || done) return;
+    if (!p || !hasPrice || !size || !p.sizes?.[size] || done) return;
 
     const productImage = p.image || placeholder(p.name);
 
     const productData = {
       ...p,
-      id: p.id,
-      name: p.name,
-      price: Number(p.price || p.new_price || 0),
-      new_price: Number(p.new_price || p.price || 0),
+      price: Number(p.price),
+      new_price: Number(p.price),
       old_price: Number(p.old_price || 0),
       image: productImage,
       images: p.images || [productImage],
@@ -151,7 +196,7 @@ export default function ClothesCarousel({
 
   // إغلاق بـ Escape والتنقل بالأسهم
   useEffect(() => {
-    const handleEscape = (event) => {
+    const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         closeSizePanel();
       }
@@ -165,10 +210,10 @@ export default function ClothesCarousel({
       }
     };
 
-    window.addEventListener("keydown", handleEscape);
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      window.removeEventListener("keydown", handleEscape);
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [open, n]);
 
@@ -181,19 +226,14 @@ export default function ClothesCarousel({
   }
 
   return (
-    <div
-      className={"cf" + (open ? " cf--open" : "")}
-      tabIndex={0}
-    >
+    <div className={"cf" + (open ? " cf--open" : "")} tabIndex={0}>
       <div className="cf__top">
         <span>
           {String(active + 1).padStart(2, "0")} /{" "}
           {String(n).padStart(2, "0")}
         </span>
 
-        <span className="cf__cart">
-          Panier {displayedCart}
-        </span>
+        <span className="cf__cart">Panier {displayedCart}</span>
       </div>
 
       <div className="cf__lift">
@@ -219,49 +259,49 @@ export default function ClothesCarousel({
           }}
         >
           <div className="cf__scene">
-            {visibleProducts.map(
-              ({ product, productIndex, offset }) => {
-                const distance = Math.abs(offset);
+            {visibleProducts.map(({ product, productIndex, offset }) => {
+              const distance = Math.abs(offset);
 
-                return (
-                  <div
-                    key={product.id}
-                    className={
-                      "cf__slot" +
-                      (productIndex === active ? " is-active" : "")
+              return (
+                <div
+                  key={product.id}
+                  className={
+                    "cf__slot" +
+                    (productIndex === active ? " is-active" : "")
+                  }
+                  style={{
+                    transform: `
+                      translate(-50%, -50%)
+                      translateX(${offset * SPREAD}px)
+                      translateZ(${-distance * DEPTH}px)
+                      rotateY(${-offset * ANGLE}deg)
+                    `,
+                    opacity: 1,
+                    zIndex: 10 - distance
+                  }}
+                  onClick={() => {
+                    if (moved.current) return;
+
+                    if (productIndex === active) {
+                      setOpen(true);
+                    } else {
+                      goTo(productIndex);
                     }
-                    style={{
-                      transform: `
-                        translate(-50%, -50%)
-                        translateX(${offset * SPREAD}px)
-                        translateZ(${-distance * DEPTH}px)
-                        rotateY(${-offset * ANGLE}deg)
-                      `,
-                      opacity: 1,
-                      zIndex: 10 - distance
-                    }}
-                    onClick={() => {
-                      if (moved.current) return;
-
-                      if (productIndex === active) {
-                        setOpen(true);
-                      } else {
-                        goTo(productIndex);
-                      }
-                    }}
-                  >
-                    <img
-                      className="cf__img"
-                      src={product.image || placeholder(product.name)}
-                      alt={product.name}
-                      loading={distance === 0 ? "eager" : "lazy"}
-                      decoding="async"
-                      draggable={false}
-                    />
-                  </div>
-                );
-              }
-            )}
+                  }}
+                >
+                  <img
+                    className="cf__img"
+                    src={product.image || placeholder(product.name)}
+                    alt={product.name}
+                    width={IMAGE_SIZE}
+                    height={IMAGE_SIZE}
+                    loading={distance === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                    draggable={false}
+                  />
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -273,10 +313,7 @@ export default function ClothesCarousel({
 
         <div className="cf__mid">
           <h2 className="cf__name">{p.name}</h2>
-
-          <p className="cf__price">
-            {Number(p.price || 0).toLocaleString("fr-FR")} MAD
-          </p>
+          <p className="cf__price">{formatPrice(p.price)}</p>
         </div>
 
         <button
@@ -289,13 +326,11 @@ export default function ClothesCarousel({
       </div>
 
       <div className="cf__bar">
-        {safeProducts.map((product, i) => (
+        {PRODUCTS.map((product, i) => (
           <button
             type="button"
             key={product.id}
-            className={
-              "cf__dot" + (i === active ? " is-active" : "")
-            }
+            className={"cf__dot" + (i === active ? " is-active" : "")}
             onClick={() => goTo(i)}
             aria-label={product.name}
           />
@@ -310,21 +345,20 @@ export default function ClothesCarousel({
       />
 
       {/* صورة المنتج المستقلة فوق كارد المقاسات */}
-      <div
-        className="cf__floating-preview"
-        aria-hidden={!open}
-      >
+      <div className="cf__floating-preview" aria-hidden={!open}>
         <img
           src={p.image || placeholder(p.name)}
           alt={p.name}
           className="cf__floating-img"
+          width={IMAGE_SIZE}
+          height={IMAGE_SIZE}
           loading="eager"
           decoding="async"
           draggable={false}
         />
       </div>
 
-      {/* كارد المقاسات مستقل وبدون صورة */}
+      {/* كارد المقاسات */}
       <div
         className="cf__sheet"
         role="dialog"
@@ -335,10 +369,7 @@ export default function ClothesCarousel({
         <div className="cf__head">
           <div>
             <h3 className="cf__sname">{p.name}</h3>
-
-            <p className="cf__sprice">
-              {Number(p.price || 0).toLocaleString("fr-FR")} MAD
-            </p>
+            <p className="cf__sprice">{formatPrice(p.price)}</p>
           </div>
 
           <button
@@ -351,15 +382,9 @@ export default function ClothesCarousel({
           </button>
         </div>
 
-        <p className="cf__label">
-          Taille · tour de poitrine
-        </p>
+        <p className="cf__label">Taille · tour de poitrine</p>
 
-        <div
-          className="cf__sizes"
-          role="radiogroup"
-          aria-label="Taille"
-        >
+        <div className="cf__sizes" role="radiogroup" aria-label="Taille">
           {SIZES.map((currentSize) => (
             <button
               key={currentSize}
@@ -368,8 +393,7 @@ export default function ClothesCarousel({
               aria-checked={size === currentSize}
               disabled={!p.sizes?.[currentSize]}
               className={
-                "cf__size" +
-                (size === currentSize ? " is-on" : "")
+                "cf__size" + (size === currentSize ? " is-on" : "")
               }
               onClick={() =>
                 setPicked((previous) => ({
@@ -379,7 +403,9 @@ export default function ClothesCarousel({
               }
             >
               <b>{currentSize}</b>
-              <small>{SIZE_CHEST[currentSize]} cm</small>
+              {SIZE_CHEST[currentSize] && (
+                <small>{SIZE_CHEST[currentSize]} cm</small>
+              )}
             </button>
           ))}
         </div>
@@ -387,14 +413,16 @@ export default function ClothesCarousel({
         <button
           type="button"
           className={"cf__cta" + (done ? " is-done" : "")}
-          disabled={!size || done}
+          disabled={!hasPrice || !size || done}
           onClick={add}
         >
           {done
             ? `Ajouté · ${size}`
-            : size
-              ? "Ajouter au panier"
-              : "Choisis ta taille"}
+            : !hasPrice
+              ? "Prix non défini"
+              : size
+                ? "Ajouter au panier"
+                : "Choisis ta taille"}
         </button>
       </div>
     </div>

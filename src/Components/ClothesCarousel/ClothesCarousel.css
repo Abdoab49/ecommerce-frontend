@@ -509,3 +509,8 @@ body.clothes-carousel-open .bottom-menu {
     transition: none;
   }
 }
+
+.cf__slot {
+  width: 460px;
+  height: 460px;
+}
