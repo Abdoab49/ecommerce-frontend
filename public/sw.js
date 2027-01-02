@@ -17,12 +17,12 @@ self.addEventListener('push', (event) => {
     }
   }
 
-  const title = payload.title || 'Commande jdida - LANADA';
+  const title = payload.title || 'New Order - LANADA';
   const payloadData =
     payload.data && typeof payload.data === 'object' ? payload.data : {};
 
   const options = {
-    body: payload.body || 'Twaslat commande jdida.',
+    body: payload.body || 'A new order has been placed.',
     icon: payload.icon || '/Assets/logo1.png',
     badge: payload.badge || '/Assets/logo1.png',
     tag: payload.tag || 'lanada-new-order',
