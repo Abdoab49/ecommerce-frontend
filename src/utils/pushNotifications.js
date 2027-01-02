@@ -18,11 +18,11 @@ function urlBase64ToUint8Array(base64String) {
 
 export async function enablePushNotifications(adminToken) {
   if (!adminToken) {
-    throw new Error('Khasssek tlogin l Admin lwl.');
+    throw new Error('Please log in to the admin panel first.');
   }
 
   if (!window.isSecureContext) {
-    throw new Error('Notifications khasshom site HTTPS.');
+    throw new Error('Notifications require an HTTPS site.');
   }
 
   if (
@@ -30,7 +30,7 @@ export async function enablePushNotifications(adminToken) {
     !('PushManager' in window) ||
     !('Notification' in window)
   ) {
-    throw new Error('Had browser ma kayd3emch notifications.');
+    throw new Error('This browser does not support push notifications.');
   }
 
   const userAgent = navigator.userAgent || '';
@@ -44,7 +44,7 @@ export async function enablePushNotifications(adminToken) {
 
   if (isIOS && !isStandalone) {
     throw new Error(
-      'F iPhone: zid site l Home Screen, w 7ellha men l-icon.'
+      'On iPhone: add this site to your Home Screen from Safari, then open it from the icon.'
     );
   }
 
@@ -56,7 +56,7 @@ export async function enablePushNotifications(adminToken) {
 
   if (permission !== 'granted') {
     throw new Error(
-      'Notifications ma mفعّلينش. Khassk tسمح ليهم f Settings dyal browser.'
+      'Notification permission was denied. Please enable it in your browser settings.'
     );
   }
 
@@ -64,7 +64,7 @@ export async function enablePushNotifications(adminToken) {
   const keyData = await keyResponse.json().catch(() => ({}));
 
   if (!keyResponse.ok || !keyData.publicKey) {
-    throw new Error('Ma قدرناش njibou public key men backend.');
+    throw new Error('Could not fetch the push public key from the server.');
   }
 
   const registration = await navigator.serviceWorker.register('/sw.js', {
@@ -101,7 +101,7 @@ export async function enablePushNotifications(adminToken) {
 
   if (!saveResponse.ok || saveData.success === false) {
     throw new Error(
-      saveData.message || 'Ma t7fedatch subscription f backend.'
+      saveData.message || 'Could not save the push subscription on the server.'
     );
   }
 

@@ -23,7 +23,9 @@ const Admin = () => {
   const [pushMessage, setPushMessage] = useState('');
   const [pushMessageIsError, setPushMessageIsError] = useState(false);
 
+  // ============================================
   // LOGIN
+  // ============================================
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
@@ -43,20 +45,26 @@ const Admin = () => {
         data = rawResponse ? JSON.parse(rawResponse) : {};
       } catch {
         throw new Error(
-          `Backend رجّع جواب غير مفهوم (HTTP ${response.status})`
+          `Server returned an invalid response (HTTP ${response.status})`
         );
       }
 
       if (!response.ok) {
-        throw new Error(data.message || `خطأ من السيرفر (${response.status})`);
+        throw new Error(
+          data.message || `Server error (${response.status})`
+        );
       }
 
       if (data.success !== true) {
-        throw new Error(data.message || 'الـbackend ما رجّعش success: true');
+        throw new Error(
+          data.message || 'Login failed: server did not return success'
+        );
       }
 
       if (typeof data.token !== 'string' || !data.token) {
-        throw new Error('الدخول تقبل، ولكن الـbackend ما رجّعش token');
+        throw new Error(
+          'Login accepted, but the server did not return a token'
+        );
       }
 
       localStorage.setItem('admin_token', data.token);
@@ -67,15 +75,17 @@ const Admin = () => {
 
       setError(
         err instanceof TypeError
-          ? 'ما قدرش يتاصل بالـbackend؛ تحقق من الاتصال أو CORS أو Render.'
-          : err.message || 'وقع مشكل فالدخول'
+          ? 'Could not connect to the server. Check your connection or CORS settings.'
+          : err.message || 'An error occurred during login'
       );
     } finally {
       setLoading(false);
     }
   };
 
+  // ============================================
   // LOGOUT
+  // ============================================
   const handleLogout = () => {
     setToken('');
     localStorage.removeItem('admin_token');
@@ -85,7 +95,9 @@ const Admin = () => {
     navigate('/');
   };
 
+  // ============================================
   // FETCH ORDERS
+  // ============================================
   useEffect(() => {
     if (!token) return;
 
@@ -102,7 +114,7 @@ const Admin = () => {
           if (response.status === 401) {
             setToken('');
             localStorage.removeItem('admin_token');
-            throw new Error('Token expired');
+            throw new Error('Session expired. Please log in again.');
           }
 
           throw new Error('Failed to fetch orders');
@@ -121,7 +133,9 @@ const Admin = () => {
     fetchOrders();
   }, [token]);
 
+  // ============================================
   // CHECK IF THIS DEVICE ALREADY HAS A PUSH SUBSCRIPTION
+  // ============================================
   useEffect(() => {
     let cancelled = false;
 
@@ -131,10 +145,7 @@ const Admin = () => {
         return;
       }
 
-      if (
-        !('serviceWorker' in navigator) ||
-        !('PushManager' in window)
-      ) {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
         return;
       }
 
@@ -159,7 +170,9 @@ const Admin = () => {
     };
   }, [token]);
 
+  // ============================================
   // ENABLE PUSH NOTIFICATIONS
+  // ============================================
   const handleEnablePush = async () => {
     setPushLoading(true);
     setPushMessage('');
@@ -169,20 +182,22 @@ const Admin = () => {
       await enablePushNotifications(token);
       setPushEnabled(true);
       setPushMessage(
-        'Notifications dyal commandes tفعّلات f had téléphone ✅'
+        'Order notifications are now enabled on this device!'
       );
     } catch (err) {
       console.error('Push notification error:', err);
       setPushMessageIsError(true);
       setPushMessage(
-        err.message || 'Mochkil f activation dyal notifications'
+        err.message || 'Failed to enable notifications'
       );
     } finally {
       setPushLoading(false);
     }
   };
 
+  // ============================================
   // UPDATE ORDER STATUS
+  // ============================================
   const updateStatus = async (orderId, newStatus) => {
     try {
       const response = await fetch(
@@ -205,11 +220,13 @@ const Admin = () => {
       }
     } catch (err) {
       console.error('Error updating status:', err);
-      alert('Mochkil f update');
+      alert('Failed to update order status');
     }
   };
 
+  // ============================================
   // DOWNLOAD / PRINT INVOICE
+  // ============================================
   const handleDownloadInvoice = (order) => {
     const orderId = String(order._id || order.id || '');
     const items = Array.isArray(order.items) ? order.items : [];
@@ -605,13 +622,17 @@ const Admin = () => {
     }
   };
 
+  // ============================================
   // FILTER
+  // ============================================
   const filteredOrders =
     filter === 'all'
       ? orders
       : orders.filter((order) => order.status === filter);
 
+  // ============================================
   // STATS
+  // ============================================
   const stats = {
     total: orders.length,
     pending: orders.filter((order) => order.status === 'pending').length,
@@ -625,7 +646,9 @@ const Admin = () => {
     ),
   };
 
+  // ============================================
   // LOGIN PAGE
+  // ============================================
   if (!token) {
     return (
       <div className={styles.loginWrapper}>
@@ -635,7 +658,7 @@ const Admin = () => {
           </div>
 
           <h1>Admin Login</h1>
-          <p>Dkhel password dyalek</p>
+          <p>Enter your password</p>
 
           <form onSubmit={handleLogin}>
             <input
@@ -652,7 +675,7 @@ const Admin = () => {
               className={styles.loginBtn}
               disabled={loading}
             >
-              {loading ? 'Connexion...' : 'Se connecter'}
+              {loading ? 'Logging in...' : 'Sign In'}
             </button>
           </form>
 
@@ -662,7 +685,9 @@ const Admin = () => {
     );
   }
 
+  // ============================================
   // ADMIN DASHBOARD
+  // ============================================
   return (
     <div
       className={`${styles.dashboardWrapper} ${
@@ -761,7 +786,7 @@ const Admin = () => {
 
         {/* PUSH NOTIFICATIONS */}
         <section
-          aria-label="Admin push notifications"
+          aria-label="Push notifications"
           style={{
             margin: '16px 20px 0',
             padding: '16px',
@@ -780,9 +805,9 @@ const Admin = () => {
             }}
           >
             <div>
-              <strong>Notifications dyal commandes</strong>
+              <strong>Order Notifications</strong>
               <p style={{ margin: '6px 0 0', color: '#666' }}>
-                Fa3elhom bach tweslek notification mlli tji commande jdida.
+                Enable push notifications to get alerted when a new order is placed.
               </p>
             </div>
 
@@ -802,10 +827,10 @@ const Admin = () => {
               }}
             >
               {pushLoading
-                ? 'Kaytfa3lou...'
+                ? 'Enabling...'
                 : pushEnabled
-                  ? '3awed sauvegardi had téléphone'
-                  : 'Activer les notifications'}
+                  ? 'Re-enable Notifications'
+                  : 'Enable Notifications'}
             </button>
           </div>
 
@@ -972,7 +997,7 @@ const Admin = () => {
                   onClick={() => setFilter('all')}
                 >
                   <i className="fas fa-list"></i>
-                  Tous ({orders.length})
+                  All ({orders.length})
                 </button>
 
                 <button
@@ -982,7 +1007,7 @@ const Admin = () => {
                   onClick={() => setFilter('pending')}
                 >
                   <i className="fas fa-clock"></i>
-                  En attente ({stats.pending})
+                  Pending ({stats.pending})
                 </button>
 
                 <button
@@ -992,7 +1017,7 @@ const Admin = () => {
                   onClick={() => setFilter('processing')}
                 >
                   <i className="fas fa-cog"></i>
-                  En cours ({stats.processing})
+                  Processing ({stats.processing})
                 </button>
 
                 <button
@@ -1002,7 +1027,7 @@ const Admin = () => {
                   onClick={() => setFilter('shipped')}
                 >
                   <i className="fas fa-truck"></i>
-                  Expédiées ({stats.shipped})
+                  Shipped ({stats.shipped})
                 </button>
 
                 <button
@@ -1012,7 +1037,7 @@ const Admin = () => {
                   onClick={() => setFilter('delivered')}
                 >
                   <i className="fas fa-check-circle"></i>
-                  Livrées ({stats.delivered})
+                  Delivered ({stats.delivered})
                 </button>
 
                 <button
@@ -1022,18 +1047,18 @@ const Admin = () => {
                   onClick={() => setFilter('cancelled')}
                 >
                   <i className="fas fa-times-circle"></i>
-                  Annulées ({stats.cancelled})
+                  Cancelled ({stats.cancelled})
                 </button>
               </div>
 
               {loading && (
-                <div className={styles.adminLoading}>Chargement...</div>
+                <div className={styles.adminLoading}>Loading...</div>
               )}
 
               {error && <div className={styles.adminErrorMsg}>{error}</div>}
 
               {filteredOrders.length === 0 && !loading && (
-                <div className={styles.adminEmpty}>Ma kaynch orders</div>
+                <div className={styles.adminEmpty}>No orders found</div>
               )}
 
               {/* ORDERS LIST */}
@@ -1057,43 +1082,43 @@ const Admin = () => {
                       >
                         {order.status === 'pending' && (
                           <>
-                            <i className="fas fa-clock"></i> En attente
+                            <i className="fas fa-clock"></i> Pending
                           </>
                         )}
 
                         {order.status === 'processing' && (
                           <>
-                            <i className="fas fa-cog"></i> En cours
+                            <i className="fas fa-cog"></i> Processing
                           </>
                         )}
 
                         {order.status === 'shipped' && (
                           <>
-                            <i className="fas fa-truck"></i> Expédiée
+                            <i className="fas fa-truck"></i> Shipped
                           </>
                         )}
 
                         {order.status === 'delivered' && (
                           <>
-                            <i className="fas fa-check-circle"></i> Livrée
+                            <i className="fas fa-check-circle"></i> Delivered
                           </>
                         )}
 
                         {order.status === 'cancelled' && (
                           <>
-                            <i className="fas fa-times-circle"></i> Annulée
+                            <i className="fas fa-times-circle"></i> Cancelled
                           </>
                         )}
                       </span>
 
                       <span className={styles.orderDate}>
-                        {new Date(order.createdAt).toLocaleDateString('fr-FR')}
+                        {new Date(order.createdAt).toLocaleDateString('en-GB')}
                       </span>
                     </div>
 
                     <div className={styles.orderClient}>
                       <h3>
-                        <i className="fas fa-user"></i> Client
+                        <i className="fas fa-user"></i> Customer
                       </h3>
 
                       <p>
@@ -1125,7 +1150,7 @@ const Admin = () => {
 
                     <div className={styles.orderItems}>
                       <h3>
-                        <i className="fas fa-shopping-bag"></i> Produits (
+                        <i className="fas fa-shopping-bag"></i> Products (
                         {order.items?.length || 0})
                       </h3>
 
@@ -1144,7 +1169,7 @@ const Admin = () => {
                               <strong>{item.name}</strong>
                             </p>
                             <p>
-                              Qté: {item.quantity} • Taille: {item.size || 'M'}
+                              Qty: {item.quantity} • Size: {item.size || 'M'}
                             </p>
                           </div>
 
@@ -1169,7 +1194,7 @@ const Admin = () => {
                             }
                           >
                             <i className="fas fa-check"></i>
-                            Confirmer
+                            Confirm
                           </button>
 
                           <button
@@ -1179,7 +1204,7 @@ const Admin = () => {
                             }
                           >
                             <i className="fas fa-times"></i>
-                            Annuler
+                            Cancel
                           </button>
                         </>
                       )}
@@ -1190,7 +1215,7 @@ const Admin = () => {
                           onClick={() => updateStatus(order._id, 'shipped')}
                         >
                           <i className="fas fa-truck"></i>
-                          Expédier
+                          Mark as Shipped
                         </button>
                       )}
 
@@ -1200,19 +1225,19 @@ const Admin = () => {
                           onClick={() => updateStatus(order._id, 'delivered')}
                         >
                           <i className="fas fa-check-circle"></i>
-                          Marquer livrée
+                          Mark as Delivered
                         </button>
                       )}
 
                       {order.status === 'delivered' && (
                         <span className={styles.done}>
-                          <i className="fas fa-check-circle"></i> Terminée
+                          <i className="fas fa-check-circle"></i> Completed
                         </span>
                       )}
 
                       {order.status === 'cancelled' && (
                         <span className={styles.cancelled}>
-                          <i className="fas fa-times-circle"></i> Annulée
+                          <i className="fas fa-times-circle"></i> Cancelled
                         </span>
                       )}
 
